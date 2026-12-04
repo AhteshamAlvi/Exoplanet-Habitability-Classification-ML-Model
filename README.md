@@ -18,6 +18,7 @@ xgboost
 imbalanced-learn
 matplotlib
 scipy
+torch          # NN.ipynb only
 ```
 
 ---
@@ -26,7 +27,8 @@ scipy
 
 ```
 exoplanet_ML_classification/
-├── NN.ipynb                              # Standalone PyTorch neural net (experimental)
+├── NN.ipynb                              # Custom PyTorch network (ExoNet) — work in progress
+├── cross_model_analysis.ipynb            # Leaderboard + significance tests across all 12 sweeps
 ├── README.md
 ├── basic_models/
 │   ├── DTree.ipynb                       # Decision Tree
@@ -43,20 +45,25 @@ exoplanet_ML_classification/
 │   ├── RForest.ipynb                     # Random Forest
 │   └── XGB.ipynb                         # XGBoost
 ├── data/
-│   ├── data_consolidation.py             # Multi-source data pipeline (4 catalogs → 1 CSV)
-│   ├── consolidated_exoplanets.csv       # Final dataset (generated)
-│   ├── hwc.csv                           # HEC source data (pre-downloaded)
-│   ├── nasa_ps.csv                       # NASA PS cache (generated)
-│   ├── gaia_stellar.csv                  # Gaia DR3 cache (generated)
-│   └── simbad_stellar.csv                # SIMBAD cache (generated)
+│   ├── input/
+│   │   ├── consolidated_exoplanets.csv   # Final dataset (generated)
+│   │   └── raw/
+│   │       ├── hwc.csv                   # HEC source data (pre-downloaded)
+│   │       ├── nasa_ps.csv               # NASA PS cache (generated)
+│   │       ├── gaia_stellar.csv          # Gaia DR3 cache (generated)
+│   │       └── simbad_stellar.csv        # SIMBAD cache (generated)
+│   └── output/
+│       ├── cross_model_leaderboard.csv   # Final leaderboard (from cross_model_analysis.ipynb)
+│       └── seed_sweep_results/           # sweep_<model>.csv / .pkl — 50-seed results per model
 ├── utils/
 │   ├── __init__.py                       # Re-exports for notebook imports
-│   ├── dependencies.py                   # Centralized imports
+│   ├── data_consolidation.py             # Multi-source data pipeline (4 catalogs → 1 CSV)
+│   ├── dependencies.py                   # Centralized imports + project paths (FIG_DIR, SWEEP_DIR)
 │   ├── constants.py                      # Class labels, colors, label metadata
 │   ├── data_manipulation.py              # Loading, imputation, splitting, balancing
 │   ├── training.py                       # GridSearchCV helper
-│   ├── evaluation.py                     # F1 scoring, classification reports, CV
-│   └── plots.py                          # Reusable diagnostic plots
+│   ├── evaluation.py                     # Stratified CV, seed sweep (SweepResult), sweep reports
+│   └── plots.py                          # Reusable diagnostic + sweep plots
 └── report/
     ├── paper.tex                         # LaTeX manuscript
     ├── figures/                          # Generated model visualizations
@@ -81,7 +88,7 @@ The primary base dataset. Contains all confirmed exoplanets with comprehensive p
 
 Provides habitability labels, derived physical properties, and habitable zone classifications. Maintained by the Planetary Habitability Laboratory (PHL) at the University of Puerto Rico at Arecibo. This is the same PHL-EC dataset used by Basak et al. (2021) for their ML classification experiments.
 
-- **File**: `data/hwc.csv` (pre-downloaded)
+- **File**: `data/input/raw/hwc.csv` (pre-downloaded)
 - **Source**: PHL Exoplanets Catalog, http://phl.upr.edu/projects/habitable-exoplanets-catalog
 - **Yield**: 5,599 planets x 118 columns
 - **Key columns**: `P_HABITABLE` (habitability class), `P_ESI` (Earth Similarity Index), `P_TYPE` (planet type classification), habitable zone flags (optimistic/conservative), derived properties (gravity, density, escape velocity, Hill sphere, stellar flux, equilibrium/surface temperature estimates), habitable zone boundaries, snow line, tidal lock indicators
@@ -112,22 +119,22 @@ Fills remaining gaps, primarily spectral type classifications. SIMBAD is the ref
 
 ## Pipeline Overview
 
-`data/data_consolidation.py` executes a six-step pipeline:
+`utils/data_consolidation.py` executes a six-step pipeline:
 
-1. **Download NASA PS Table** -- TAP query for all confirmed planets with `default_flag=1`, cached to `data/nasa_ps.csv`
+1. **Download NASA PS Table** -- TAP query for all confirmed planets with `default_flag=1`, cached to `data/input/raw/nasa_ps.csv`
 2. **Load & Merge HEC** -- Left-join habitability labels and derived properties onto NASA base using normalized planet names (90.5% match rate)
 3. **Query Gaia DR3** -- Batch TAP queries for stellar parameters using Gaia source IDs from NASA data, with gap-filling for `st_teff`, `st_lum`, `st_mass`, `st_rad`, `st_logg`, `st_met`, `st_age`
 4. **Query SIMBAD** -- Batch TAP queries for spectral types using host star names with alias resolution
 5. **Compute Derived Features** -- For planets not in HEC: surface gravity, density, escape velocity, equilibrium temperature, habitable zone boundaries (Kopparapu et al. 2013), Earth Similarity Index (ESI), and planet type classification
-6. **Final Assembly** -- Merge all sources, add provenance flags, save to `data/consolidated_exoplanets.csv`
+6. **Final Assembly** -- Merge all sources, add provenance flags, save to `data/input/consolidated_exoplanets.csv`
 
 ---
 
 ## Data Consolidation Results
 
-`data/data_consolidation.py` produces `data/consolidated_exoplanets.csv` with:
+`utils/data_consolidation.py` produces `data/input/consolidated_exoplanets.csv` with:
 
-- **6,153 planets** (all confirmed from NASA) x **398 features**
+- **6,153 planets** (all confirmed from NASA) x **408 columns**
 - **90.5% HEC match rate** -- 5,569 planets have habitability labels
 - **82.5% Gaia match rate** -- 8,886 missing stellar values filled
 - **46.8% SIMBAD match rate** -- 2,168 spectral types filled
@@ -163,13 +170,20 @@ Note: `pl_eqt` improves in the final column because additional `st_lum` values f
 
 ```bash
 # Data consolidation (4 catalogs → 1 CSV)
-python data/data_consolidation.py                # uses caches
-python data/data_consolidation.py --force-refresh  # re-downloads everything
+python utils/data_consolidation.py                  # uses caches
+python utils/data_consolidation.py --force-refresh  # re-downloads everything
 ```
 
-On first run, the consolidation script downloads from all remote sources (~2 minutes). Subsequent runs use cached intermediate files (`data/nasa_ps.csv`, `data/gaia_stellar.csv`, `data/simbad_stellar.csv`) and complete in seconds.
+On first run, the consolidation script downloads from all remote sources (~2 minutes). Subsequent runs use cached intermediate files in `data/input/raw/` (`nasa_ps.csv`, `gaia_stellar.csv`, `simbad_stellar.csv`) and complete in seconds.
 
 The ML pipeline (cleaning, imputation, splitting, balancing) is exposed through `utils/data_manipulation.py`. Each model notebook calls `load_and_filter()` → `impute()` → `split_and_balance()` from that module to produce balanced training data and a held-out test set ready for modeling.
+
+Suggested run order:
+
+1. `python utils/data_consolidation.py` -- build the dataset (only needed once).
+2. Each notebook in `basic_models/` and `advanced_models/` -- tunes the model, runs its 50-seed sweep, and writes `data/output/seed_sweep_results/sweep_<model>.{csv,pkl}` plus figures to `report/figures/`.
+3. `cross_model_analysis.ipynb` -- requires all 12 sweep pickles; writes `data/output/cross_model_leaderboard.csv` and the `crossmodel_*` figures.
+4. `NN.ipynb` -- independent of the cross-model analysis (see [Neural Network](#neural-network-nnipynb)).
 
 ---
 
@@ -278,7 +292,9 @@ Thus the final 17 features going into modeling are:
 | Derived | `P_GRAVITY`, `P_DENSITY`, `P_ESCAPE` |
 | System | `sy_dist` |
 
-The Gaussian Naïve Bayes notebook applies `log1p` transforms to right-skewed features and drops the three derived features (`P_GRAVITY`, `P_DENSITY`, `P_ESCAPE`) since they are deterministic functions of mass and radius, violating GNB's feature-independence assumption.
+The Gaussian Naïve Bayes notebook applies `log1p` transforms to right-skewed features and drops the three derived features (`P_GRAVITY`, `P_DENSITY`, `P_ESCAPE`) since they are deterministic functions of mass and radius, violating GNB's feature-independence assumption. It therefore trains on 14 features (`GNB_FEATURES`).
+
+The margin- and distance-based models (Linear SVM, RBF SVM, KNN) pass `scaler=RobustScaler()` and `smote_variant="borderline"` to `split_and_balance()`; every other model uses the defaults (`StandardScaler`, standard SMOTE).
 
 ## Data Balancing
 
@@ -296,80 +312,213 @@ The test set is **not** resampled and retains the original class distribution, e
 
 ## Models
 
-All models are trained on the balanced training set (~698 samples after undersampling + SMOTE + Tomek) and evaluated on the original-distribution test set (1,114 samples: 1,100 non-habitable, 6 mesoplanet, 8 psychroplanet). Each model notebook tunes hyperparameters via `GridSearchCV` with 5-fold cross-validation scored on F1 macro. The two tree ensembles (Random Forest, Extra Trees) and XGBoost additionally use OOB error or early stopping to select the number of estimators.
+All models are trained on the balanced training set (~698 samples after undersampling + SMOTE + Tomek) and evaluated on the original-distribution test set (1,114 samples: 1,100 non-habitable, 6 mesoplanet, 8 psychroplanet). Each notebook follows the same two-phase workflow:
+
+1. **Tune** -- `GridSearchCV` with 5-fold stratified CV scored on F1 macro, run on the `random_state=42` split. The tree ensembles additionally size the ensemble with an OOB-error probe (Random Forest, Extra Trees) or early stopping (XGBoost).
+2. **Seed sweep** -- `run_seed_sweep()` re-fits the tuned model on **50 independent train/test splits** (`random_state = 0..49`). Tier 3--7 imputers, the scaler and the resampler are re-fit inside every seed, so each split is fully leak-free. Per-seed metrics, confusion matrices, predictions and (where available) probabilities, feature importances, coefficients and loss curves are stored as a `SweepResult` in `data/output/seed_sweep_results/sweep_<model>.{csv,pkl}`.
 
 ### Basic Models (`basic_models/`)
 
-| Model | Notebook | Best Hyperparameters |
-|-------|----------|----------------------|
-| **Decision Tree** | `DTree.ipynb` | `max_depth=5`, `min_samples_leaf=1`, `criterion=entropy` |
-| **Gaussian Naïve Bayes** | `GNB.ipynb` | `var_smoothing=7.5e-6` |
-| **K-Nearest Neighbors** | `KNN.ipynb` | `n_neighbors=3`, `weights=distance` |
-| **Linear Discriminant Analysis** | `LDA.ipynb` | `solver=svd` |
-| **Logistic Regression** | `LogReg.ipynb` | `C=100`, `penalty=l1` |
-| **Quadratic Discriminant Analysis** | `QDA.ipynb` | `reg_param=0.001` |
-| **Linear SVM** | `SVM.ipynb` | `C=100` |
+| Model | Notebook | Best Hyperparameters | Preprocessing |
+|-------|----------|----------------------|---------------|
+| **Decision Tree** | `DTree.ipynb` | `max_depth=5`, `min_samples_leaf=1`, `criterion=entropy` | default |
+| **Gaussian Naïve Bayes** | `GNB.ipynb` | `var_smoothing=1e-12` | `log1p` + 14 features |
+| **K-Nearest Neighbors** | `KNN.ipynb` | `n_neighbors=3`, `weights=distance` | RobustScaler, Borderline-SMOTE |
+| **Linear Discriminant Analysis** | `LDA.ipynb` | `solver=svd` | default |
+| **Logistic Regression** | `LogReg.ipynb` | `C=100`, `penalty=l2` | default |
+| **Quadratic Discriminant Analysis** | `QDA.ipynb` | `reg_param=0.001` | default |
+| **Linear SVM** | `SVM.ipynb` | `C=100` | RobustScaler, Borderline-SMOTE |
 
 ### Advanced Models (`advanced_models/`)
 
-| Model | Notebook | Best Hyperparameters |
-|-------|----------|----------------------|
-| **Extra Trees** | `ExTrees.ipynb` | `n_estimators=90` (OOB-optimal), `max_features=sqrt`, `min_samples_leaf=1` |
-| **Random Forest** | `RForest.ipynb` | `n_estimators=90` (OOB-optimal), `max_features=sqrt`, `min_samples_leaf=1` |
-| **XGBoost** | `XGB.ipynb` | `n_estimators=46` (early-stopping-optimal), `learning_rate=0.3`, `max_depth=5`, `min_child_weight=3` |
-| **RBF Kernel SVM** | `RBFSVM.ipynb` | `C=100`, `gamma=0.1` |
-| **Multi-Layer Perceptron** | `MLP.ipynb` | `hidden_layer_sizes=(100, 50, 25)`, `activation=relu`, `alpha=0.01` |
+| Model | Notebook | Best Hyperparameters | Preprocessing |
+|-------|----------|----------------------|---------------|
+| **Extra Trees** | `ExTrees.ipynb` | `n_estimators=60` (OOB-optimal), `max_features=sqrt`, `min_samples_leaf=1` | default |
+| **Random Forest** | `RForest.ipynb` | `n_estimators=610` (OOB-optimal), `max_features=sqrt`, `min_samples_leaf=1` | default |
+| **XGBoost** | `XGB.ipynb` | `n_estimators=44` (early-stopping-optimal), `learning_rate=0.3`, `max_depth=5`, `min_child_weight=3` | default |
+| **RBF Kernel SVM** | `RBFSVM.ipynb` | `C=10`, `gamma=0.1` | RobustScaler, Borderline-SMOTE |
+| **Multi-Layer Perceptron** | `MLP.ipynb` | `hidden_layer_sizes=(100, 50, 25)`, `activation=relu`, `alpha=1e-4` | default |
 
-A standalone PyTorch neural network (`NN.ipynb` at the project root) is kept for experimentation and is not included in the reported results.
+The custom PyTorch network in `NN.ipynb` is documented separately in [Neural Network](#neural-network-nnipynb) and is not yet part of the leaderboard.
 
 ### Evaluation Metrics
 
-Each model reports:
-- **F1 macro** -- primary metric, treats all 3 classes equally regardless of size
-- **F1 weighted** -- accounts for class sizes in the test set
-- **Per-class precision, recall, and F1** via classification report
-- **Confusion matrices** -- raw counts and row-normalized (per-class recall percentages)
-- **5-fold cross-validation** on the balanced training set for stability assessment
+Every seed of every sweep records:
+
+- **MCC** (Matthews correlation coefficient) -- **primary metric**. A single number in [-1, 1] that stays informative under the 98.7% / 0.5% / 0.7% test-set imbalance, where accuracy and weighted F1 are saturated near 1.
+- **F1 macro** -- treats all 3 classes equally regardless of size
+- **Minority F1 macro** -- mean of mesoplanet and psychroplanet F1 only
+- **Balanced accuracy** (= macro recall) and plain **accuracy**
+- **Per-class precision, recall, and F1**, plus **confusion matrices** (raw counts and row-normalized), aggregated as mean ± std across seeds
+- **5-fold cross-validation** on the balanced training set (seed 42) for stability assessment
+
+### Why a seed sweep?
+
+Because the minority test classes are tiny (6 mesoplanet, 8 psychroplanet samples), a single misclassification moves macro-F1 by ~0.05. Early single-split results were dominated by that noise: the Decision Tree at `random_state=42` scored a test F1 macro of **0.8776**, apparently beating every ensemble by 10+ points. A 5-seed check of that tree ranged from 0.61 to 0.88 with `seed=42` the clear maximum -- a lucky split, not a better model. Every model is therefore now reported as the mean ± std over 50 splits; the `crossmodel_seed42_vs_mean.png` figure shows how far each model's seed-42 score sits from its sweep mean.
 
 ---
 
 ## Results
 
-The table below is the leaderboard pulled from each model notebook's stored outputs, sorted by test-set F1 macro. All numbers reflect the corrected pipeline in which Tier 3--7 imputers are fitted on the training split only (see [Data Cleaning & Imputation](#data-cleaning--imputation)). Because the minority test classes are tiny (6 mesoplanet, 8 psychroplanet samples), macro-F1 is highly sensitive to single misclassifications -- one wrong call on a mesoplanet sample costs ~0.05 macro-F1 points, so DTree's number is reported as the mean across a 5-seed sweep rather than a single split (see [DTree: seed-sweep methodology](#decision-tree-seed-sweep-methodology) below).
+`cross_model_analysis.ipynb` loads all 12 sweep pickles (12 models × 50 seeds = 600 runs) and produces the leaderboard below, saved to `data/output/cross_model_leaderboard.csv`. Rows are sorted by mean MCC; all values are mean ± std across the 50 test splits.
 
-| Rank | Model | F1 Macro (test) | F1 Weighted | 5-Fold CV F1 Macro | Notes |
-|------|-------|-----------------|-------------|---------------------|-------|
-| 1 | XGBoost | **0.7721** | 0.9901 | 0.9826 ± 0.0098 | `n_estimators=46` (early stop) |
-| 2 | Random Forest | 0.7410 | 0.9881 | 0.9895 ± 0.0111 | `n_estimators=90` (OOB) |
-| 3 | Decision Tree | 0.7403 ± 0.0960 | 0.9863 (mean) | 0.9693 ± 0.0228 | mean over 5 split seeds (see below) |
-| 4 | Extra Trees | 0.6988 | 0.9846 | 0.9859 ± 0.0065 | `n_estimators=90` (OOB) |
-| 5 | Linear SVM | 0.6679 | 0.9816 | 0.9693 ± 0.0179 | |
-| 6 | RBF SVM | 0.6345 | 0.9793 | 0.9789 ± 0.0098 | 203/696 support vectors |
-| 7 | Gaussian Naïve Bayes | 0.6268 | 0.9764 | 0.8853 ± 0.0140 | log1p-transformed features |
-| 8 | MLP | 0.6222 | 0.9796 | 0.8811 ± 0.0457 | high CV std vs. peers |
-| 9 | QDA | 0.6149 | 0.9766 | 0.9713 ± 0.0046 | |
-| 10 | Logistic Regression | 0.5868 | 0.9722 | 0.9357 ± 0.0105 | L1 penalty |
-| 11 | LDA | 0.4311 | 0.9316 | 0.8206 ± 0.0308 | |
-| 12 | KNN | 0.4304 | 0.9464 | 0.9353 ± 0.0147 | `k=3`, distance-weighted |
+| Rank | Model | MCC | F1 Macro | Minority F1 Macro | Balanced Acc | Accuracy |
+|------|-------|-----|----------|-------------------|--------------|----------|
+| 1 | XGBoost | **0.654 ± 0.060** | **0.751 ± 0.051** | **0.630 ± 0.076** | **0.928 ± 0.055** | **0.985 ± 0.004** |
+| 2 | Random Forest | 0.647 ± 0.054 | 0.740 ± 0.047 | 0.613 ± 0.070 | 0.925 ± 0.053 | 0.985 ± 0.003 |
+| 3 | Decision Tree | 0.614 ± 0.081 | 0.723 ± 0.065 | 0.589 ± 0.096 | 0.917 ± 0.070 | 0.982 ± 0.007 |
+| 4 | Extra Trees | 0.543 ± 0.055 | 0.650 ± 0.054 | 0.480 ± 0.081 | 0.875 ± 0.063 | 0.977 ± 0.005 |
+| 5 | Linear SVM | 0.475 ± 0.063 | 0.601 ± 0.052 | 0.410 ± 0.076 | 0.872 ± 0.074 | 0.967 ± 0.008 |
+| 6 | Gaussian NB | 0.445 ± 0.040 | 0.569 ± 0.040 | 0.363 ± 0.059 | 0.858 ± 0.066 | 0.962 ± 0.006 |
+| 7 | RBF SVM | 0.415 ± 0.053 | 0.582 ± 0.050 | 0.382 ± 0.073 | 0.815 ± 0.074 | 0.964 ± 0.006 |
+| 8 | QDA | 0.406 ± 0.055 | 0.583 ± 0.047 | 0.386 ± 0.069 | 0.830 ± 0.073 | 0.957 ± 0.007 |
+| 9 | Logistic Regression | 0.391 ± 0.039 | 0.518 ± 0.036 | 0.290 ± 0.053 | 0.874 ± 0.067 | 0.946 ± 0.008 |
+| 10 | MLP | 0.371 ± 0.055 | 0.531 ± 0.051 | 0.311 ± 0.074 | 0.849 ± 0.071 | 0.943 ± 0.014 |
+| 11 | KNN | 0.286 ± 0.028 | 0.454 ± 0.025 | 0.204 ± 0.036 | 0.799 ± 0.067 | 0.913 ± 0.014 |
+| 12 | LDA | 0.252 ± 0.029 | 0.419 ± 0.023 | 0.161 ± 0.033 | 0.798 ± 0.082 | 0.879 ± 0.015 |
+
+XGBoost wins every column. The three tree-based learners with axis-aligned splits (XGBoost, Random Forest, Decision Tree) form a clear top tier, well ahead of the linear, kernel, distance-based and generative models.
+
+### Per-class F1
+
+The macro view hides which models handle which class. Non-habitable F1 is ≥ 0.93 for every model, so the ranking is decided entirely by the two minority classes:
+
+| Class | Best | Runner-up | Worst |
+|-------|------|-----------|-------|
+| Non-habitable | XGBoost 0.993 ± 0.002 | Random Forest 0.993 ± 0.002 | LDA 0.936 ± 0.008 |
+| Mesoplanet | XGBoost 0.730 ± 0.111 | Random Forest 0.691 ± 0.109 | LDA 0.217 ± 0.059 |
+| Psychroplanet | Random Forest 0.536 ± 0.091 | XGBoost 0.531 ± 0.097 | LDA 0.105 ± 0.025 |
+
+Psychroplanets are the hardest class for every model; it is the only class where XGBoost does not finish first.
+
+### Pairwise significance
+
+Wilcoxon signed-rank tests on the per-seed MCC vectors (paired by `random_state`) with Holm step-down correction across all 66 model pairs: **62 / 66** pairs differ significantly at adjusted p < 0.05 and **59 / 66** at p < 0.01. The full matrix is in `report/figures/crossmodel_wilcoxon_pvals.png`.
+
+### Consensus errors
+
+Averaging each model's row-normalized confusion matrix (across seeds, then across models) shows which mistakes are universal:
+
+| True → Predicted | Mean rate | Std across models |
+|------------------|-----------|-------------------|
+| Mesoplanet → Psychroplanet | 14.3% | 5.1% |
+| Psychroplanet → Mesoplanet | 9.9% | 4.4% |
+| Psychroplanet → Non-habitable | 9.8% | 4.9% |
+| Non-habitable → Psychroplanet | 3.3% | 2.3% |
+| Mesoplanet → Non-habitable | 3.2% | 3.1% |
+| Non-habitable → Mesoplanet | 1.1% | 0.8% |
+
+The dominant failure mode is **meso ↔ psychro confusion**, not habitable vs non-habitable. This motivates the hierarchical output head of the neural network below.
 
 ### CV-to-test gap
 
 Cross-validation runs on the **balanced** training set (~698 samples evenly split across 3 classes), while the test set is the **original imbalanced** distribution (98.7% non-habitable). The CV-to-test gap is therefore expected and reflects the difference in evaluation regimes, not overfitting per se. All models show the same pattern; the gap should not be read as a stability problem on its own.
 
-### Decision Tree: seed-sweep methodology
+### Cross-model figures (`report/figures/`)
 
-An initial run of the Decision Tree at `random_state=42` produced an F1 macro of **0.8776**, which would have placed it ahead of every ensemble (Random Forest, Extra Trees, XGBoost) and the RBF SVM by 10+ macro-F1 points. That ranking is theoretically suspicious -- ensembles exist precisely to reduce single-tree variance, so a single tree beating its bagged counterparts is a flag for a lucky split rather than a genuine result. A 5-seed sweep using the same tuned hyperparameters (`max_depth=5`, `min_samples_leaf=1`, `criterion=entropy`) confirms this:
+| Figure | Shows |
+|--------|-------|
+| `crossmodel_mcc_box.png` | Per-model MCC distribution across 50 seeds |
+| `crossmodel_per_class_f1.png` | Per-class F1 bars, each panel sorted independently |
+| `crossmodel_rank_heatmap.png` | Model rank on every metric -- ranking consistency |
+| `crossmodel_seed42_vs_mean.png` | Seed-42 MCC vs sweep mean -- flags lucky / unlucky single splits |
+| `crossmodel_wilcoxon_pvals.png` | Holm-adjusted pairwise Wilcoxon p-values |
+| `crossmodel_consensus_cm.png` | Confusion matrix averaged across all 12 models |
 
-| seed | F1 macro | mesoplanet F1 | psychroplanet F1 |
-|------|----------|---------------|------------------|
-| 0 | 0.6102 | 0.5000 | 0.3429 |
-| 7 | 0.7403 | 0.8000 | 0.4286 |
-| 21 | 0.7136 | 0.6316 | 0.5185 |
-| 42 | 0.8776 | 1.0000 | 0.6364 |
-| 99 | 0.7597 | 0.8571 | 0.4324 |
-| **mean** | **0.7403 ± 0.0960** | — | — |
+---
 
-Perfect mesoplanet classification occurred in only 1/5 seeds, and `seed=42` is the maximum of the five — a clear positive outlier. The seed-averaged macro-F1 (0.7403) places the DTree between Random Forest and Extra Trees, exactly where a single high-variance tree should sit relative to its bagged ensembles. The leaderboard above uses the seed-averaged number for DTree; all other models report their `seed=42` score because their hyperparameter tuning and CV grids were run under that single split. A full seed-sweep across every model would be the next methodological step before publication.
+## Neural Network (`NN.ipynb`)
+
+> **Status: work in progress.** The architecture, loss and training loop are implemented and a first training run is complete. The metrics / confusion-matrix cells are still empty and the 50-seed sweep has not been run yet, so the network is **not** in the leaderboard above.
+
+`NN.ipynb` implements **ExoNet**, a small PyTorch network built specifically for this 3-class problem rather than a generic MLP. It has three ideas:
+
+- **Per-feature numerical embedding** -- each of the 17 scalar features gets its own learned `1 → 8` projection (no weight sharing), turning a row into 17 feature "tokens", as in FT-Transformer.
+- **Cross-feature self-attention** -- one pre-norm transformer block (multi-head self-attention + GELU feed-forward, with residuals) lets every feature attend to every other, learning the feature interactions that trees find via co-splits.
+- **Hierarchical output head** -- instead of one 3-way softmax, a binary **habitable vs non-habitable** head and a 2-way **mesoplanet vs psychroplanet** head. The consensus error matrix above shows that meso ↔ psychro is the hardest boundary for every model, so it gets its own dedicated capacity.
+
+### Pipeline flowchart
+
+```mermaid
+flowchart TD
+    subgraph DATA["1 · Data preparation (shared with all models)"]
+        A["consolidated_exoplanets.csv"] --> B["load_and_filter()<br/>5,569 labelled planets × 17 features"]
+        B --> C["impute()<br/>Tier 1–2: drops + physics formulas"]
+        C --> D["split_and_balance(random_state=42)<br/>80/20 stratified split<br/>Tier 3–7 imputers fit on train only<br/>StandardScaler → undersample → SMOTE → Tomek"]
+        D --> E["Balanced train<br/>698 rows"]
+        D --> T["Held-out test<br/>1,114 rows, original imbalance<br/>1,100 / 6 / 8"]
+        E --> F["Stratified 80/20 carve"]
+        F --> TR["Train · 558 rows"]
+        F --> VA["Validation · 140 rows<br/>for early stopping + LR schedule"]
+    end
+
+    subgraph MODEL["2 · ExoNet forward pass"]
+        X["Input x<br/>(batch, 17)"] --> EMB["NumericalFeatureEmbedding<br/>per-feature x·W_i + b_i<br/>→ (batch, 17, 8)"]
+        EMB --> G["GELU"]
+        G --> ATT["CrossFeatureAttention block<br/>LayerNorm → 2-head self-attention → + residual<br/>LayerNorm → FFN 8→16→8 → + residual"]
+        ATT --> POOL["Mean-pool over 17 tokens<br/>→ (batch, 8)"]
+        POOL --> CAT["Concatenate with raw x<br/>→ (batch, 25)"]
+        X -. skip connection .-> CAT
+        CAT --> DROP["Dropout 0.3"]
+        DROP --> HAB["Habitability head<br/>Linear 25→1<br/>z_hab"]
+        DROP --> SUB["Subtype head<br/>Linear 25→16 → GELU → Dropout → Linear 16→2<br/>z_sub"]
+    end
+
+    subgraph OUT["3 · Hierarchical probabilities"]
+        HAB --> PNH["P(non-hab) = 1 − σ(z_hab)"]
+        HAB --> PM["P(meso) = σ(z_hab) · softmax(z_sub)₀"]
+        SUB --> PM
+        HAB --> PP["P(psychro) = σ(z_hab) · softmax(z_sub)₁"]
+        SUB --> PP
+    end
+
+    subgraph TRAIN["4 · Training loop"]
+        L["Loss = weighted NLL(log P, y)<br/>+ 0.5 · BCE(z_hab, y > 0)"]
+        OPT["AdamW · lr 3e-4 · wd 1e-4 · batch 32"]
+        VAL["Each epoch: val MCC<br/>ReduceLROnPlateau (×0.5, patience 8)"]
+        ES{"No val-MCC gain<br/>for 25 epochs?"}
+        L --> OPT --> VAL --> ES
+        ES -- no --> L
+        ES -- yes --> BEST["Restore best-val-MCC weights"]
+    end
+
+    TR --> X
+    PNH & PM & PP --> L
+    VA --> VAL
+    BEST --> EVAL["predict() on held-out test<br/>argmax of log P → MCC, F1 macro"]
+    T --> EVAL
+```
+
+### Components
+
+| Component | Details |
+|-----------|---------|
+| Data | Identical pipeline to every other model (`load_and_filter` → `impute` → `split_and_balance` with `StandardScaler`, standard SMOTE). A stratified 20% validation set is carved off the **balanced** training set; it is post-SMOTE, so it is used only for monitoring/early stopping, while `X_te` stays the true held-out set. |
+| `NumericalFeatureEmbedding` | Learned weight and bias per feature: `x[:, i] · W[i] + b[i]`, shape `(batch, 17) → (batch, 17, embed_dim)` |
+| `CrossFeatureAttention` | Pre-norm transformer block: `LayerNorm → MultiheadAttention → residual`, then `LayerNorm → Linear → GELU → Dropout → Linear → residual` |
+| `ExoNet` | Embedding → GELU → attention block(s) → mean-pool → concatenate raw features (so the heads see both learned and original signals) → dropout → two heads. Defaults: `embed_dim=8`, `n_heads=2`, `ff_dim=16`, `n_attn_blocks=1`, `head_hidden=16`, `dropout=0.3` -- **1,348 parameters** |
+| `hierarchical_loss` | Combines the heads into 3-way log-probabilities, then class-weighted NLL (weights from `split_and_balance`) plus an auxiliary `α · BCE` on the habitable head (`α = 0.5`) so the binary boundary keeps getting signal even when the subtype head struggles |
+| `train_exonet` | AdamW, `ReduceLROnPlateau` on validation MCC, early stopping with `patience=25`, max 300 epochs; restores the best-val-MCC weights |
+| `predict` | Batched inference, returns argmax predictions and 3-way log-probabilities |
+
+The 3-way probabilities are:
+
+$$P(\text{non-hab}) = 1 - \sigma(z_{\text{hab}}), \quad P(\text{meso}) = \sigma(z_{\text{hab}}) \cdot \text{softmax}(z_{\text{sub}})_0, \quad P(\text{psychro}) = \sigma(z_{\text{hab}}) \cdot \text{softmax}(z_{\text{sub}})_1$$
+
+$$\mathcal{L} = \text{NLL}(\log P, y, w) + \alpha \cdot \text{BCE}(z_{\text{hab}}, \mathbb{1}[y > 0])$$
+
+### First training run (seed 42, default hyperparameters)
+
+| Metric | Value |
+|--------|-------|
+| Early stop | epoch 88 (patience 25) |
+| Best validation MCC | 0.9356 |
+| Test MCC | 0.6140 |
+| Test F1 macro | 0.6969 |
+
+This is a **single split**, so it is not directly comparable to the 50-seed means in the leaderboard (see [Why a seed sweep?](#why-a-seed-sweep)). It does show that the network trains stably (train and validation loss fall together, no obvious overfitting) and lands in the same range as the top tree models, well above the sklearn MLP (0.371 mean MCC).
+
+**Next steps:** fill in the classification report and confusion matrix cells, tune the architecture and loss hyperparameters, then run a 50-seed sweep in the same `SweepResult` format so ExoNet can be added to `cross_model_analysis.ipynb`.
 
 ---
 
