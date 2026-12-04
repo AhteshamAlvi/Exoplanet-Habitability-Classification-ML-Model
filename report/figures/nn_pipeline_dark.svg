@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="625" viewBox="0 0 1460 625" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#9198a1"/></marker>
+<marker id="arr-accent" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4.5 L0,9 z" fill="#4493f8"/></marker>
+</defs>
+<rect width="1460" height="625" fill="#0d1117"/>
+<rect x="20" y="30" width="210" height="290" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="34" y="52" text-anchor="start" font-size="13.5" font-weight="600" fill="#9198a1">1 · Data</text>
+<rect x="250" y="30" width="820" height="290" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="264" y="52" text-anchor="start" font-size="13.5" font-weight="600" fill="#9198a1">2 · ExoNet forward pass  (1,348 parameters)</text>
+<rect x="1090" y="30" width="350" height="290" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="1104" y="52" text-anchor="start" font-size="13.5" font-weight="600" fill="#9198a1">3 · Two heads → hierarchical probabilities</text>
+<rect x="20" y="345" width="1420" height="260" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="1426" y="367" text-anchor="end" font-size="13.5" font-weight="600" fill="#9198a1">4 · Training loop (starts at the loss, reads right → left)</text>
+<rect x="35" y="65" width="180" height="56" rx="7" fill="#2e2a16" stroke="#9e7a1a" stroke-width="1.2"/>
+<text x="125.0" y="89.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Balanced train</text>
+<text x="125.0" y="105.0" text-anchor="middle" font-size="12" fill="#9198a1">698 rows · SMOTE + Tomek</text>
+<rect x="35" y="150" width="85" height="56" rx="7" fill="#2e2a16" stroke="#9e7a1a" stroke-width="1.2"/>
+<text x="77.5" y="174.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Val</text>
+<text x="77.5" y="190.0" text-anchor="middle" font-size="12" fill="#9198a1">140 rows</text>
+<rect x="130" y="150" width="85" height="56" rx="7" fill="#2e2a16" stroke="#9e7a1a" stroke-width="1.2"/>
+<text x="172.5" y="174.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Train</text>
+<text x="172.5" y="190.0" text-anchor="middle" font-size="12" fill="#9198a1">558 rows</text>
+<rect x="60" y="235" width="155" height="66" rx="7" fill="#2e2a16" stroke="#9e7a1a" stroke-width="1.2"/>
+<text x="137.5" y="256.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Held-out test</text>
+<text x="137.5" y="272.0" text-anchor="middle" font-size="12" fill="#9198a1">1,114 rows</text>
+<text x="137.5" y="288.0" text-anchor="middle" font-size="12" fill="#9198a1">1,100 / 6 / 8</text>
+<path d="M100,121 L100,135 L77,135 L77,150" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M150,121 L150,135 L172,135 L172,150" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="40" y="228" text-anchor="start" font-size="11.5" font-style="italic" fill="#9198a1">stratified 80/20 carve</text>
+<path d="M215,178 L240,178 L240,140 L270,140" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="270" y="100" width="90" height="80" rx="7" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="315.0" y="120.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Input x</text>
+<text x="315.0" y="136.0" text-anchor="middle" font-size="12" fill="#9198a1">(B, 17)</text>
+<text x="315.0" y="152.0" text-anchor="middle" font-size="12" fill="#9198a1">17 scaled</text>
+<text x="315.0" y="168.0" text-anchor="middle" font-size="12" fill="#9198a1">features</text>
+<rect x="390" y="100" width="160" height="80" rx="7" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.2"/>
+<text x="470.0" y="120.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Feature embedding</text>
+<text x="470.0" y="136.0" text-anchor="middle" font-size="12" fill="#9198a1">own weight + bias</text>
+<text x="470.0" y="152.0" text-anchor="middle" font-size="12" fill="#9198a1">per feature, then GELU</text>
+<text x="470.0" y="168.0" text-anchor="middle" font-size="12" fill="#9198a1">→ (B, 17, 8)</text>
+<rect x="580" y="95" width="210" height="90" rx="7" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.2"/>
+<text x="685.0" y="120.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Cross-feature attention</text>
+<text x="685.0" y="136.0" text-anchor="middle" font-size="12" fill="#9198a1">LayerNorm → 2-head MHA → +res</text>
+<text x="685.0" y="152.0" text-anchor="middle" font-size="12" fill="#9198a1">LayerNorm → FFN 8→16→8 → +res</text>
+<text x="685.0" y="168.0" text-anchor="middle" font-size="12" fill="#9198a1">→ (B, 17, 8)</text>
+<rect x="820" y="100" width="100" height="80" rx="7" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="870.0" y="120.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Mean-pool</text>
+<text x="870.0" y="136.0" text-anchor="middle" font-size="12" fill="#9198a1">over 17</text>
+<text x="870.0" y="152.0" text-anchor="middle" font-size="12" fill="#9198a1">tokens</text>
+<text x="870.0" y="168.0" text-anchor="middle" font-size="12" fill="#9198a1">→ (B, 8)</text>
+<rect x="950" y="100" width="100" height="80" rx="7" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="1000.0" y="120.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Concat</text>
+<text x="1000.0" y="136.0" text-anchor="middle" font-size="12" fill="#9198a1">[pooled, x]</text>
+<text x="1000.0" y="152.0" text-anchor="middle" font-size="12" fill="#9198a1">→ (B, 25)</text>
+<text x="1000.0" y="168.0" text-anchor="middle" font-size="12" fill="#9198a1">dropout 0.3</text>
+<path d="M360,140 L390,140" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M550,140 L580,140" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M790,140 L820,140" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M920,140 L950,140" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M315,180 L315,235 L1000,235 L1000,180" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="657" y="255" text-anchor="middle" font-size="11.5" font-style="italic" fill="#9198a1">skip connection: raw features bypass the attention block</text>
+<text x="657" y="290" text-anchor="middle" font-size="11.5" font-style="italic" fill="#9198a1">B = batch size  ·  17 features become 17 tokens of width 8</text>
+<rect x="1105" y="70" width="130" height="80" rx="7" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.2"/>
+<text x="1170.0" y="90.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Habitability head</text>
+<text x="1170.0" y="106.0" text-anchor="middle" font-size="12" fill="#9198a1">habitable vs not</text>
+<text x="1170.0" y="122.0" text-anchor="middle" font-size="12" fill="#9198a1">Linear 25 → 1</text>
+<text x="1170.0" y="138.0" text-anchor="middle" font-size="12" fill="#9198a1">→ z_hab</text>
+<rect x="1105" y="185" width="130" height="90" rx="7" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.2"/>
+<text x="1170.0" y="210.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Subtype head</text>
+<text x="1170.0" y="226.0" text-anchor="middle" font-size="12" fill="#9198a1">meso vs psychro</text>
+<text x="1170.0" y="242.0" text-anchor="middle" font-size="12" fill="#9198a1">25→16 · GELU · 16→2</text>
+<text x="1170.0" y="258.0" text-anchor="middle" font-size="12" fill="#9198a1">→ z_sub</text>
+<path d="M1050,140 L1075,140 L1075,110 L1105,110" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1075,140 L1075,230 L1105,230" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1290" y="70" width="140" height="54" rx="7" fill="#0d1117" stroke="#2196F3" stroke-width="2"/>
+<text x="1360.0" y="93.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(non-habitable)</text>
+<text x="1360.0" y="109.0" text-anchor="middle" font-size="12" fill="#9198a1">1 − σ(z_hab)</text>
+<rect x="1290" y="140" width="140" height="54" rx="7" fill="#0d1117" stroke="#FF9800" stroke-width="2"/>
+<text x="1360.0" y="163.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(mesoplanet)</text>
+<text x="1360.0" y="179.0" text-anchor="middle" font-size="12" fill="#9198a1">σ(z_hab) · s[0]</text>
+<rect x="1290" y="210" width="140" height="54" rx="7" fill="#0d1117" stroke="#4CAF50" stroke-width="2"/>
+<text x="1360.0" y="233.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(psychroplanet)</text>
+<text x="1360.0" y="249.0" text-anchor="middle" font-size="12" fill="#9198a1">σ(z_hab) · s[1]</text>
+<path d="M1235,110 L1290,97" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1235,110 L1290,160" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1235,110 L1290,222" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1235,230 L1290,182" fill="none" stroke="#4493f8" stroke-width="1.6" marker-end="url(#arr-accent)"/>
+<path d="M1235,230 L1290,248" fill="none" stroke="#4493f8" stroke-width="1.6" marker-end="url(#arr-accent)"/>
+<text x="1105" y="300" text-anchor="start" font-size="11.5" font-style="italic" fill="#9198a1">s = softmax(z_sub)</text>
+<rect x="1190" y="400" width="235" height="80" rx="7" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.2"/>
+<text x="1307.5" y="428.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Hierarchical loss</text>
+<text x="1307.5" y="444.0" text-anchor="middle" font-size="12" fill="#9198a1">class-weighted NLL(log P, y)</text>
+<text x="1307.5" y="460.0" text-anchor="middle" font-size="12" fill="#9198a1">+ 0.5 · BCE(z_hab, y &gt; 0)</text>
+<rect x="985" y="400" width="170" height="80" rx="7" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="1070.0" y="428.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">AdamW step</text>
+<text x="1070.0" y="444.0" text-anchor="middle" font-size="12" fill="#9198a1">lr 3e-4 · wd 1e-4</text>
+<text x="1070.0" y="460.0" text-anchor="middle" font-size="12" fill="#9198a1">batch 32</text>
+<rect x="745" y="400" width="205" height="80" rx="7" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="847.5" y="420.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Validate on 140 rows</text>
+<text x="847.5" y="436.0" text-anchor="middle" font-size="12" fill="#9198a1">val MCC →</text>
+<text x="847.5" y="452.0" text-anchor="middle" font-size="12" fill="#9198a1">ReduceLROnPlateau</text>
+<text x="847.5" y="468.0" text-anchor="middle" font-size="12" fill="#9198a1">(×0.5, patience 8)</text>
+<polygon points="600,382 700,440 600,498 500,440" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="600" y="428.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Stop?</text>
+<text x="600" y="444.0" text-anchor="middle" font-size="12" fill="#9198a1">25 epochs with</text>
+<text x="600" y="460.0" text-anchor="middle" font-size="12" fill="#9198a1">no val-MCC gain</text>
+<rect x="330" y="405" width="140" height="70" rx="7" fill="#0d1117" stroke="#6e7681" stroke-width="1.2"/>
+<text x="400.0" y="436.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Restore best</text>
+<text x="400.0" y="452.0" text-anchor="middle" font-size="12" fill="#9198a1">val-MCC weights</text>
+<rect x="40" y="395" width="250" height="90" rx="7" fill="#2e2a16" stroke="#9e7a1a" stroke-width="1.2"/>
+<text x="165.0" y="420.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Evaluate on held-out test</text>
+<text x="165.0" y="436.0" text-anchor="middle" font-size="12" fill="#9198a1">argmax log P → MCC, F1 macro</text>
+<text x="165.0" y="452.0" text-anchor="middle" font-size="12" fill="#9198a1">seed 42 run:</text>
+<text x="165.0" y="468.0" text-anchor="middle" font-size="12" fill="#9198a1">MCC 0.614 · F1 macro 0.697</text>
+<path d="M1360,264 L1360,400" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1368" y="335" text-anchor="start" font-size="11.5" font-style="italic" fill="#9198a1">log P</text>
+<path d="M1190,440 L1155,440" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M985,440 L950,440" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M745,440 L700,440" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M500,440 L470,440" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="485" y="432" text-anchor="middle" font-size="11.5" fill="#9198a1">yes</text>
+<path d="M330,440 L290,440" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M600,498 L600,560 L1307,560 L1307,480" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="950" y="578" text-anchor="middle" font-size="11.5" font-style="italic" fill="#9198a1">no → next epoch (max 300)</text>
+<path d="M137,301 L137,395" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="145" y="350" text-anchor="start" font-size="11.5" font-style="italic" fill="#9198a1">test rows</text>
+</svg>
