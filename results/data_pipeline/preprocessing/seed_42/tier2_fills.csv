@@ -1,0 +1,9 @@
+formula,rows_filled
+2a pl_orbeccen = 0,3315
+2b pl_orbsmax (Kepler III),2203
+2c pl_orbper (Kepler III inverse),242
+2d st_lum (Stefan-Boltzmann),362
+2e pl_bmasse (mass-radius),2972
+2f pl_rade (inverse mass-radius),1359
+2g pl_eqt (equilibrium temperature),2073
+2h-j gravity/density/escape,0

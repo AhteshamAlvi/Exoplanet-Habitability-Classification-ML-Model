@@ -68,7 +68,7 @@
 <text x="1170.0" y="138.0" text-anchor="middle" font-size="12" fill="#9198a1">→ z_hab</text>
 <rect x="1105" y="185" width="130" height="90" rx="7" fill="#0c2d6b" stroke="#4493f8" stroke-width="1.2"/>
 <text x="1170.0" y="210.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">Subtype head</text>
-<text x="1170.0" y="226.0" text-anchor="middle" font-size="12" fill="#9198a1">meso vs psychro</text>
+<text x="1170.0" y="226.0" text-anchor="middle" font-size="12" fill="#9198a1">cons. vs optim.</text>
 <text x="1170.0" y="242.0" text-anchor="middle" font-size="12" fill="#9198a1">25→16 · GELU · 16→2</text>
 <text x="1170.0" y="258.0" text-anchor="middle" font-size="12" fill="#9198a1">→ z_sub</text>
 <path d="M1050,140 L1075,140 L1075,110 L1105,110" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
@@ -77,10 +77,10 @@
 <text x="1360.0" y="93.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(non-habitable)</text>
 <text x="1360.0" y="109.0" text-anchor="middle" font-size="12" fill="#9198a1">1 − σ(z_hab)</text>
 <rect x="1290" y="140" width="140" height="54" rx="7" fill="#0d1117" stroke="#FF9800" stroke-width="2"/>
-<text x="1360.0" y="163.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(mesoplanet)</text>
+<text x="1360.0" y="163.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(conservative)</text>
 <text x="1360.0" y="179.0" text-anchor="middle" font-size="12" fill="#9198a1">σ(z_hab) · s[0]</text>
 <rect x="1290" y="210" width="140" height="54" rx="7" fill="#0d1117" stroke="#4CAF50" stroke-width="2"/>
-<text x="1360.0" y="233.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(psychroplanet)</text>
+<text x="1360.0" y="233.0" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">P(optimistic)</text>
 <text x="1360.0" y="249.0" text-anchor="middle" font-size="12" fill="#9198a1">σ(z_hab) · s[1]</text>
 <path d="M1235,110 L1290,97" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>
 <path d="M1235,110 L1290,160" fill="none" stroke="#9198a1" stroke-width="1.6" marker-end="url(#arr)"/>

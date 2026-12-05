@@ -1,0 +1,12 @@
+{
+  "model": "knn",
+  "variant": "baseline",
+  "best_params": {
+    "n_neighbors": 3,
+    "weights": "distance"
+  },
+  "best_cv_f1_macro": 0.9340944895662796,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": "Grid search on PCA(0.95) of the tuning split."
+}

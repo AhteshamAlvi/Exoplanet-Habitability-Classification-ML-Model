@@ -1,0 +1,12 @@
+{
+  "model": "logreg",
+  "variant": "baseline",
+  "best_params": {
+    "C": 100,
+    "penalty": "l2"
+  },
+  "best_cv_f1_macro": 0.9429155473837645,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": ""
+}

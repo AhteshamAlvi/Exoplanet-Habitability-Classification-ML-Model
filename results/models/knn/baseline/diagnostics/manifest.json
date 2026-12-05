@@ -1,0 +1,17 @@
+{
+  "model": "knn",
+  "variant": "baseline",
+  "seed": 42,
+  "best_params": {
+    "n_neighbors": 3,
+    "weights": "distance"
+  },
+  "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "files": [
+    "decision_boundary.npz",
+    "neighbourhood_purity.npz",
+    "stratified_cv.json"
+  ],
+  "created_at": "2026-12-05T06:45:19+00:00",
+  "duration_seconds": 20.219419208000545
+}

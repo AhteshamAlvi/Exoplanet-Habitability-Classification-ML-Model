@@ -1,0 +1,11 @@
+{
+  "model": "lda",
+  "variant": "baseline",
+  "best_params": {
+    "solver": "svd"
+  },
+  "best_cv_f1_macro": 0.8129409337884672,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": ""
+}

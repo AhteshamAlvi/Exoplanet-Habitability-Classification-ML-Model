@@ -1,0 +1,22 @@
+{
+  "model": "logreg",
+  "passed": true,
+  "params_match_legacy": true,
+  "tuned_params": {
+    "C": 100,
+    "penalty": "l2"
+  },
+  "legacy_params": {
+    "C": 100,
+    "penalty": "l2"
+  },
+  "seeds_compared": 50,
+  "seeds_missing": [],
+  "seeds_differing": [],
+  "first_difference": null,
+  "max_abs_metric_difference": 0.0,
+  "max_abs_probability_difference": 6.064593272014918e-13,
+  "probability_tolerance": 1e-09,
+  "probability_tolerance_loosened_by_user_decision": false,
+  "checked_at": "2026-12-05T10:40:40+00:00"
+}

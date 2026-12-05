@@ -1,0 +1,57 @@
+{
+  "created_at": "2026-12-05T04:06:17+00:00",
+  "refresh": false,
+  "sources": [
+    {
+      "name": "nasa_ps",
+      "path": "data/raw/nasa_ps.csv",
+      "from_cache": true,
+      "file_modified": "2026-03-27T19:43:06+00:00",
+      "rows": 6153,
+      "sha256": "b2ac1e888d123bdfe5f6c1ec94f438d8b2c08a315572ce3815a9084f34b919a6"
+    },
+    {
+      "name": "hec",
+      "path": "data/raw/hwc.csv",
+      "from_cache": true,
+      "file_modified": "2026-03-27T19:20:12+00:00",
+      "rows": 5599,
+      "sha256": "cc8a68b0181e87ab00ddae9d7cedb6ead10a43cbaa43fb5fdb349af8aaf20e3a"
+    },
+    {
+      "name": "gaia",
+      "path": "data/raw/gaia_stellar.csv",
+      "from_cache": true,
+      "file_modified": "2026-03-27T19:49:28+00:00",
+      "rows": 4239,
+      "sha256": "69a4331a1204cbd2755de85673f03e5faba03244827b3a823d0bf727d560f978"
+    },
+    {
+      "name": "simbad",
+      "path": "data/raw/simbad_stellar.csv",
+      "from_cache": true,
+      "file_modified": "2026-03-27T19:44:13+00:00",
+      "rows": 4226,
+      "sha256": "e1b74f585d7751f538fb654fc6742736e6b43c56544d8f9d9033e287b66b2b6e"
+    }
+  ],
+  "n_rows": 6153,
+  "n_columns": 408,
+  "output_path": "data/processed/consolidated_exoplanets.csv",
+  "output_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "previous_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "environment": {
+    "python": "3.13.13",
+    "numpy": "2.4.2",
+    "pandas": "3.0.0",
+    "scikit-learn": "1.8.0",
+    "imbalanced-learn": "0.14.1",
+    "scipy": "1.17.1",
+    "requests": "2.32.5"
+  },
+  "git": {
+    "revision": "c8b344f92d78d847cb1d616357df49a6771445cd",
+    "branch": "restructure",
+    "dirty": true
+  }
+}

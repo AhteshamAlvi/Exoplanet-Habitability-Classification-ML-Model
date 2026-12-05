@@ -1,0 +1,12 @@
+{
+  "model": "rbfsvm",
+  "variant": "baseline",
+  "best_params": {
+    "C": 10,
+    "gamma": 0.1
+  },
+  "best_cv_f1_macro": 0.9761381734290154,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": ""
+}

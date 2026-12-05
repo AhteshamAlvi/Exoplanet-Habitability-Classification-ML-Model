@@ -1,0 +1,28 @@
+{
+  "model": "exonet",
+  "variant": "baseline",
+  "best_params": {
+    "model_config": {
+      "embed_dim": 8,
+      "n_heads": 2,
+      "ff_dim": 16,
+      "n_attn_blocks": 1,
+      "head_hidden": 16,
+      "n_subtype_hidden": 1,
+      "n_hab_hidden": 0,
+      "dropout": 0.3
+    },
+    "train_config": {
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "batch_size": 32,
+      "max_epochs": 300,
+      "patience": 25,
+      "alpha": 0.5
+    }
+  },
+  "best_cv_f1_macro": null,
+  "source": "fixed",
+  "tuning_seed": 42,
+  "note": "Fixed configuration from NN.ipynb; no hyperparameter search."
+}

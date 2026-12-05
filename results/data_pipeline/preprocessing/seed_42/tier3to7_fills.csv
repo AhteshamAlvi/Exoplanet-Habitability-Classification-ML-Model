@@ -1,0 +1,7 @@
+tier,train,test
+3 BayesianRidge MICE (stellar),1204,277
+4 RF iterative (planetary),343,87
+5a st_met grouped median,343,81
+5b st_age RF + median,988,258
+6 KNN imputer,97,21
+7 median fallback,0,0

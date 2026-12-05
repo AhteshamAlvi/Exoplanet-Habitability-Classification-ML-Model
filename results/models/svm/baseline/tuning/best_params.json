@@ -1,0 +1,11 @@
+{
+  "model": "svm",
+  "variant": "baseline",
+  "best_params": {
+    "C": 100
+  },
+  "best_cv_f1_macro": null,
+  "source": "legacy",
+  "tuning_seed": 42,
+  "note": "Transcribed from the legacy notebook outputs; not re-tuned."
+}

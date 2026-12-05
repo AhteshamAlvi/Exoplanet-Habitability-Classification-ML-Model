@@ -1,0 +1,20 @@
+{
+  "model": "gnb",
+  "passed": true,
+  "params_match_legacy": true,
+  "tuned_params": {
+    "var_smoothing": 1e-12
+  },
+  "legacy_params": {
+    "var_smoothing": 1e-12
+  },
+  "seeds_compared": 50,
+  "seeds_missing": [],
+  "seeds_differing": [],
+  "first_difference": null,
+  "max_abs_metric_difference": 0.0,
+  "max_abs_probability_difference": 7.105427357601002e-15,
+  "probability_tolerance": 1e-09,
+  "probability_tolerance_loosened_by_user_decision": false,
+  "checked_at": "2026-12-05T10:40:39+00:00"
+}

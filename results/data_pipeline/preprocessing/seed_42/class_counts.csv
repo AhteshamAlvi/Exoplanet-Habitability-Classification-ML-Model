@@ -1,0 +1,5 @@
+stage,nonhab,meso,psychro
+labeled_total,5499,29,41
+train_before_balancing,4399,23,33
+train_after_balancing,299,200,199
+test,1100,6,8

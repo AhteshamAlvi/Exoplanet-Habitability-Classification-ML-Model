@@ -1,0 +1,85 @@
+{
+  "created_at": "2026-12-05T10:40:53+00:00",
+  "n_seeds": 50,
+  "models": [
+    {
+      "key": "dtree",
+      "display_name": "Decision Tree",
+      "variant": "baseline",
+      "compat_hash": "0f8c23376a42f76e34ea4d91addd2c2bff1920b2141e6dfa6eefd5110d446f77"
+    },
+    {
+      "key": "gnb",
+      "display_name": "Gaussian NB",
+      "variant": "baseline",
+      "compat_hash": "3599b187dee2f6c3d99489c0dde467cabd08a35836afd99beeb5fdc74b423f6a"
+    },
+    {
+      "key": "knn",
+      "display_name": "KNN",
+      "variant": "baseline",
+      "compat_hash": "6cb80b2f93827bfdcc3909804688ca95e95009f8a7b405f75db0618a91b8fede"
+    },
+    {
+      "key": "lda",
+      "display_name": "LDA",
+      "variant": "baseline",
+      "compat_hash": "cde1ac0e46262289c61a9d7574f1fba26c623c448a904e262585848ef6415974"
+    },
+    {
+      "key": "logreg",
+      "display_name": "Logistic Regression",
+      "variant": "baseline",
+      "compat_hash": "7080197f745fd0bbfc69fb15a4d3a774896d22af7d2e7c33999de7f2bc4944e8"
+    },
+    {
+      "key": "qda",
+      "display_name": "QDA",
+      "variant": "baseline",
+      "compat_hash": "cfd94da1294785bfe64ad21f65fdb88700d4ede4183677b59359e5bfd06da4f3"
+    },
+    {
+      "key": "svm",
+      "display_name": "Linear SVM",
+      "variant": "baseline",
+      "compat_hash": "631eebe77c1e29c6b1769b549e3db115ba24ca813559d957e7bdc3be148b1663"
+    },
+    {
+      "key": "extrees",
+      "display_name": "Extra Trees",
+      "variant": "baseline",
+      "compat_hash": "558f2d60913eb4fa54192f2cd10f24d00d1f35a220516984a88bf7458db890ea"
+    },
+    {
+      "key": "rforest",
+      "display_name": "Random Forest",
+      "variant": "baseline",
+      "compat_hash": "4a13035f83590d600695db6e118dfeb7f3311e5d8ce1248ca023ebeb7a80b956"
+    },
+    {
+      "key": "xgb",
+      "display_name": "XGBoost",
+      "variant": "baseline",
+      "compat_hash": "d27245124b7f13e306d19825bca4e6decdd9176ee28488ea4eccdf6186ff7c06"
+    },
+    {
+      "key": "mlp",
+      "display_name": "MLP",
+      "variant": "baseline",
+      "compat_hash": "0473a752b0dd839b8026d88a598dc14538a4b87ecf29c4ae9d5154135930a8f4"
+    },
+    {
+      "key": "rbfsvm",
+      "display_name": "RBF SVM",
+      "variant": "baseline",
+      "compat_hash": "37abf05bee98b7a7e0238ec6c834c3405ac6f40a32aec1a97f3e0e2b406d4069"
+    }
+  ],
+  "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "caveat": "The splits share the same data and are not independent, so the Wilcoxon p-values are descriptive, not valid significance tests.",
+  "git": {
+    "revision": "c8b344f92d78d847cb1d616357df49a6771445cd",
+    "branch": "restructure",
+    "dirty": true
+  }
+}

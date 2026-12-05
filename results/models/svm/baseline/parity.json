@@ -1,0 +1,20 @@
+{
+  "model": "svm",
+  "passed": true,
+  "params_match_legacy": true,
+  "tuned_params": {
+    "C": 100
+  },
+  "legacy_params": {
+    "C": 100
+  },
+  "seeds_compared": 50,
+  "seeds_missing": [],
+  "seeds_differing": [],
+  "first_difference": null,
+  "max_abs_metric_difference": 0.0,
+  "max_abs_probability_difference": 0.00012967606618558003,
+  "probability_tolerance": 0.001,
+  "probability_tolerance_loosened_by_user_decision": true,
+  "checked_at": "2026-12-05T10:40:40+00:00"
+}

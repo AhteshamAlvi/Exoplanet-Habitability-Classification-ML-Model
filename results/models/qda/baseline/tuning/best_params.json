@@ -1,0 +1,11 @@
+{
+  "model": "qda",
+  "variant": "baseline",
+  "best_params": {
+    "reg_param": 0.001
+  },
+  "best_cv_f1_macro": 0.975711895146713,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": ""
+}

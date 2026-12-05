@@ -1,0 +1,24 @@
+# Python / OS
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+.pytest_cache/
+.DS_Store
+.venv/
+.ipynb_checkpoints/
+
+# Regenerable or bulky results
+results/**/fitted/
+results/**/checkpoints/
+results/**/sweep_result.pkl
+results/logs/
+
+# Local backup of files that were never committed
+_archive/
+
+# Kept locally only
+results/legacy/
+report/Literature/
+.vscode/
+.claude/

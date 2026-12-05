@@ -1,0 +1,156 @@
+{
+  "status": "ok",
+  "model": "extrees",
+  "variant": "baseline",
+  "seed": 22,
+  "compat_hash": "558f2d60913eb4fa54192f2cd10f24d00d1f35a220516984a88bf7458db890ea",
+  "metrics": {
+    "f1_macro": 0.6393297124331607,
+    "f1_weighted": 0.9808305151585038,
+    "f1_nonhab": 0.9875862068965517,
+    "f1_meso": 0.5714285714285714,
+    "f1_psychro": 0.358974358974359,
+    "prec_macro": 0.5749587396849213,
+    "prec_weighted": 0.9908287215430428,
+    "prec_nonhab": 0.9990697674418605,
+    "prec_meso": 0.5,
+    "prec_psychro": 0.22580645161290322,
+    "recall_macro": 0.8393434343434344,
+    "recall_weighted": 0.973967684021544,
+    "recall_nonhab": 0.9763636363636363,
+    "recall_meso": 0.6666666666666666,
+    "recall_psychro": 0.875,
+    "accuracy": 0.973967684021544,
+    "balanced_acc": 0.8393434343434344,
+    "mcc": 0.507242658048116,
+    "minority_f1_macro": 0.4652014652014652
+  },
+  "per_class": {
+    "labels": [
+      0,
+      1,
+      2
+    ],
+    "names": [
+      "Non-Habitable",
+      "Mesoplanet",
+      "Psychroplanet"
+    ],
+    "precision": [
+      0.9990697674418605,
+      0.5,
+      0.22580645161290322
+    ],
+    "recall": [
+      0.9763636363636363,
+      0.6666666666666666,
+      0.875
+    ],
+    "f1": [
+      0.9875862068965517,
+      0.5714285714285714,
+      0.358974358974359
+    ],
+    "support": [
+      1100,
+      6,
+      8
+    ]
+  },
+  "confusion_matrix": [
+    [
+      1074,
+      4,
+      22
+    ],
+    [
+      0,
+      4,
+      2
+    ],
+    [
+      1,
+      0,
+      7
+    ]
+  ],
+  "confusion_matrix_row_normalized": [
+    [
+      0.9763636363636363,
+      0.0036363636363636364,
+      0.02
+    ],
+    [
+      0.0,
+      0.6666666666666666,
+      0.3333333333333333
+    ],
+    [
+      0.125,
+      0.0,
+      0.875
+    ]
+  ],
+  "class_counts": {
+    "labeled_total": [
+      5499,
+      29,
+      41
+    ],
+    "train_before_balancing": [
+      4399,
+      23,
+      33
+    ],
+    "train_after_balancing": [
+      300,
+      200,
+      200
+    ],
+    "test": [
+      1100,
+      6,
+      8
+    ]
+  },
+  "feature_names": [
+    "pl_orbper",
+    "pl_orbsmax",
+    "pl_orbeccen",
+    "pl_bmasse",
+    "pl_rade",
+    "pl_eqt",
+    "st_teff",
+    "st_rad",
+    "st_mass",
+    "st_lum",
+    "st_met",
+    "st_logg",
+    "st_age",
+    "P_GRAVITY",
+    "P_DENSITY",
+    "P_ESCAPE",
+    "sy_dist"
+  ],
+  "n_test": 1114,
+  "runtime_seconds": {
+    "preprocessing": 16.08475954199821,
+    "fit_predict": 0.1163256250001723,
+    "evaluation": 0.0036477909998211544,
+    "total": 16.213106457998947
+  },
+  "training": {},
+  "device": "cpu",
+  "checks_passed": [
+    "identity_alignment",
+    "feature_order",
+    "prediction_count",
+    "label_range",
+    "finite_probabilities",
+    "probability_sums",
+    "argmax_consistency",
+    "confusion_matrix_totals",
+    "finite_metrics"
+  ],
+  "completed_at": "2026-12-05T08:01:49+00:00"
+}

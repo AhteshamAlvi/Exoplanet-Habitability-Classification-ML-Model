@@ -1,0 +1,9 @@
+source,column,filled
+gaia,st_teff,365
+gaia,st_lum,3883
+gaia,st_mass,548
+gaia,st_rad,404
+gaia,st_logg,641
+gaia,st_met,1289
+gaia,st_age,1756
+simbad,st_spectype,2168
