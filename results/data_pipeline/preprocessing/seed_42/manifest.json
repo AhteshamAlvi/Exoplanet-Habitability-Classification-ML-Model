@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-05T04:06:40+00:00",
+  "seed": 42,
+  "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "class_weights": {
+    "0": 0.778149386845039,
+    "1": 1.1633333333333333,
+    "2": 1.169179229480737
+  },
+  "environment": {
+    "python": "3.13.13",
+    "numpy": "2.4.2",
+    "pandas": "3.0.0",
+    "scikit-learn": "1.8.0",
+    "imbalanced-learn": "0.14.1",
+    "scipy": "1.17.1",
+    "requests": "2.32.5"
+  },
+  "git": {
+    "revision": "c8b344f92d78d847cb1d616357df49a6771445cd",
+    "branch": "restructure",
+    "dirty": true
+  }
+}

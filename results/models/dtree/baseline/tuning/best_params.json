@@ -1,0 +1,13 @@
+{
+  "model": "dtree",
+  "variant": "baseline",
+  "best_params": {
+    "criterion": "entropy",
+    "max_depth": 5,
+    "min_samples_leaf": 1
+  },
+  "best_cv_f1_macro": 0.9822548362023111,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": ""
+}

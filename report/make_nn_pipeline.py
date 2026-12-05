@@ -124,19 +124,19 @@ def build(t):
 
     # ── 3 · Heads + probabilities ─────────────────────────────────────────────
     box(1105, 70, 130, 80, ["Habitability head", "habitable vs not", "Linear 25 → 1", "→ z_hab"], "accent")
-    box(1105, 185, 130, 90, ["Subtype head", "meso vs psychro", "25→16 · GELU · 16→2",
+    box(1105, 185, 130, 90, ["Subtype head", "cons. vs optim.", "25→16 · GELU · 16→2",
                              "→ z_sub"], "accent")
     arrow([(1050, cy), (1075, cy), (1075, 110), (1105, 110)])
     arrow([(1075, cy), (1075, 230), (1105, 230)])
 
     box(1290, 70, 140, 54, ["P(non-habitable)", "1 − σ(z_hab)"], stroke=CLASS["nonhab"])
-    box(1290, 140, 140, 54, ["P(mesoplanet)", "σ(z_hab) · s[0]"], stroke=CLASS["meso"])
-    box(1290, 210, 140, 54, ["P(psychroplanet)", "σ(z_hab) · s[1]"], stroke=CLASS["psychro"])
+    box(1290, 140, 140, 54, ["P(conservative)", "σ(z_hab) · s[0]"], stroke=CLASS["meso"])
+    box(1290, 210, 140, 54, ["P(optimistic)", "σ(z_hab) · s[1]"], stroke=CLASS["psychro"])
     # habitability head feeds all three
     arrow([(1235, 110), (1290, 97)])
     arrow([(1235, 110), (1290, 160)])
     arrow([(1235, 110), (1290, 222)])
-    # subtype head feeds meso + psychro
+    # subtype head feeds conservative + optimistic
     arrow([(1235, 230), (1290, 182)], colour=t["accent"])
     arrow([(1235, 230), (1290, 248)], colour=t["accent"])
     label(1105, 300, "s = softmax(z_sub)", anchor="start", italic=True)

@@ -1,0 +1,24 @@
+{
+  "model": "dtree",
+  "passed": true,
+  "params_match_legacy": true,
+  "tuned_params": {
+    "criterion": "entropy",
+    "max_depth": 5,
+    "min_samples_leaf": 1
+  },
+  "legacy_params": {
+    "max_depth": 5,
+    "min_samples_leaf": 1,
+    "criterion": "entropy"
+  },
+  "seeds_compared": 50,
+  "seeds_missing": [],
+  "seeds_differing": [],
+  "first_difference": null,
+  "max_abs_metric_difference": 0.0,
+  "max_abs_probability_difference": null,
+  "probability_tolerance": 1e-09,
+  "probability_tolerance_loosened_by_user_decision": false,
+  "checked_at": "2026-12-05T10:40:39+00:00"
+}

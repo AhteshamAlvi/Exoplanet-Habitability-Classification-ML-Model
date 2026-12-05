@@ -1,0 +1,11 @@
+{
+  "model": "gnb",
+  "variant": "baseline",
+  "best_params": {
+    "var_smoothing": 1e-12
+  },
+  "best_cv_f1_macro": 0.8850669193249283,
+  "source": "grid",
+  "tuning_seed": 42,
+  "note": ""
+}

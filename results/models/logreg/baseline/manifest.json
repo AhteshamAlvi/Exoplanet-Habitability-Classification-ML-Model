@@ -1,0 +1,189 @@
+{
+  "model": "logreg",
+  "variant": "baseline",
+  "compat_hash": "7080197f745fd0bbfc69fb15a4d3a774896d22af7d2e7c33999de7f2bc4944e8",
+  "compatibility": {
+    "schema_version": 1,
+    "model": "logreg",
+    "variant": "baseline",
+    "preprocessing": {
+      "log1p_cols": [
+        "pl_bmasse",
+        "pl_orbper",
+        "pl_orbsmax",
+        "sy_dist"
+      ],
+      "clip_quantiles": [
+        0.01,
+        0.99
+      ],
+      "clip_scope": "full_frame_legacy",
+      "features": [
+        "pl_orbper",
+        "pl_orbsmax",
+        "pl_orbeccen",
+        "pl_bmasse",
+        "pl_rade",
+        "pl_eqt",
+        "st_teff",
+        "st_rad",
+        "st_mass",
+        "st_lum",
+        "st_met",
+        "st_logg",
+        "st_age",
+        "P_GRAVITY",
+        "P_DENSITY",
+        "P_ESCAPE",
+        "sy_dist"
+      ],
+      "scaler": "standard",
+      "smote_variant": "standard"
+    },
+    "best_params": {
+      "C": 100,
+      "penalty": "l2"
+    },
+    "model_config": {},
+    "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+    "source_sha256": {
+      "utils/constants.py": "306483d6fd95c5768c0c9303133fc3b9774165ddd2660569a920bcb0fdb6ff64",
+      "utils/data/preprocessing.py": "e7d0e6dde0d3e533e0412357a303adc6df3fdd3bd66634a018b11488be8fcb2b",
+      "utils/data/transforms.py": "cc94096a12939f3aa2b02b451a840af007b2fd904a0f0569fa305d6964fcdfdd",
+      "utils/data/identity.py": "d4e4bbd678dba92dd396a7c62d7c6fd45d29fc26f2fd37416160d02bad4f7c48",
+      "utils/engine/spec.py": "55999819a22cfcc8bedab114041407df0e667b59fee90358af35d1ce5dbd3535",
+      "utils/engine/runner.py": "3ebdc31ac1fffc04e0279728ad0965baf942b707e6137f2a62ddaa48f5652870",
+      "utils/engine/metrics.py": "e1365632b00c78a2e6198f5f7d59faadc20c29505402b1b520a7ed76b304b192",
+      "models/logreg.py": "fb3ac0c61f369e9a04a5c8bc6b4e74eea3cdc81da6b56acf0b17b45d5c1f54e3"
+    },
+    "environment": {
+      "python": "3.13.13",
+      "numpy": "2.4.2",
+      "pandas": "3.0.0",
+      "scikit-learn": "1.8.0",
+      "imbalanced-learn": "0.14.1",
+      "scipy": "1.17.1"
+    },
+    "device": "cpu"
+  },
+  "config": {
+    "key": "logreg",
+    "display_name": "Logistic Regression",
+    "family": "basic",
+    "variant": "baseline",
+    "tuning_seed": 42,
+    "preprocessing": {
+      "log1p_cols": [
+        "pl_bmasse",
+        "pl_orbper",
+        "pl_orbsmax",
+        "sy_dist"
+      ],
+      "clip_quantiles": [
+        0.01,
+        0.99
+      ],
+      "clip_scope": "full_frame_legacy",
+      "features": [
+        "pl_orbper",
+        "pl_orbsmax",
+        "pl_orbeccen",
+        "pl_bmasse",
+        "pl_rade",
+        "pl_eqt",
+        "st_teff",
+        "st_rad",
+        "st_mass",
+        "st_lum",
+        "st_met",
+        "st_logg",
+        "st_age",
+        "P_GRAVITY",
+        "P_DENSITY",
+        "P_ESCAPE",
+        "sy_dist"
+      ],
+      "scaler": "standard",
+      "smote_variant": "standard"
+    },
+    "param_grid": {
+      "C": [
+        0.001,
+        0.01,
+        0.1,
+        1,
+        10,
+        100
+      ],
+      "penalty": [
+        "l1",
+        "l2"
+      ]
+    }
+  },
+  "created_at": "2026-12-05T07:13:56+00:00",
+  "invocations": [
+    {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "sweep": 50,
+      "resume": true,
+      "started_at": "2026-12-05T07:13:56+00:00",
+      "git": {
+        "revision": "c8b344f92d78d847cb1d616357df49a6771445cd",
+        "branch": "restructure",
+        "dirty": true
+      }
+    }
+  ]
+}

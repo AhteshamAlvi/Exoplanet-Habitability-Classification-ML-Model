@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exoplanet-ml"
+version = "0.1.0"
+description = "Exoplanet habitability classification"
+requires-python = ">=3.12"
+# Exact versions used to produce results are pinned in requirements.txt.
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+    "imbalanced-learn",
+    "xgboost",
+    "matplotlib",
+    "requests",
+    "joblib",
+]
+
+[project.optional-dependencies]
+nn = ["torch"]
+
+[tool.setuptools.packages.find]
+include = ["utils*", "models*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
