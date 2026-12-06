@@ -327,7 +327,7 @@ $$\mathcal{L} = \text{NLL}(\log P, y, w) + \alpha \cdot \text{BCE}(z_{\text{hab}
 | Size | 1,348 parameters; embedding 8, 2 attention heads, feed-forward 16, head 16, dropout 0.3 |
 | Training | AdamW (lr 3e-4, weight decay 1e-4), batch 32, α = 0.5 |
 | Stopping | Up to 300 epochs, patience 25 on validation MCC, learning rate halved on plateaus |
-| Validation | Stratified 20% of the **balanced** training set |
+| Validation (baseline) | Stratified 20% of the **balanced** (post-SMOTE) training set |
 
 ### Baseline results
 
@@ -336,11 +336,51 @@ These are for the original configuration, with no tuning.
 - Test MCC **0.555 ± 0.055**: behind XGBoost (wins 6 of 50 splits), Random Forest (6) and the Decision Tree (11), level with Extra Trees (27), and ahead of the Linear SVM (41) and the MLP (50).
 - **Highest conservative recall** of all 13 models (0.92), with no conservative planet ever called non-habitable.
 - The two habitable classes are confused in 12% of habitable cases, about twice XGBoost's rate. The hierarchical head has not been shown to help.
-- **Validation MCC averages 0.945 and is unrelated to test MCC** (Spearman about 0.00). The post-SMOTE validation set does not guide early stopping usefully.
+- **Validation MCC averages 0.945, and across the 50 splits it has approximately zero correlation with test MCC** (Spearman about 0.00). This shows that differences in the selected validation score do not predict differences in test performance across those splits. It does not establish whether early stopping helps or hurts checkpoint selection within an individual training run, and it is not evidence of memorisation.
+- Separately, the baseline's validation set is compromised by construction: the imputers and scaler were fitted on every outer-training row, the rows were then resampled, and the validation slice was carved from the resampled data. It contains synthetic rows, a class mix unlike the test set, and rows that influenced the preprocessing. The absolute validation MCC is therefore not a usable estimate of test performance.
+
+### Variant: `real_validation`
+
+Class 0 is non-habitable, class 1 the conservative candidate and class 2 the optimistic candidate. (The legacy metric suffixes `meso` and `psychro` in saved columns, such as `f1_meso`, mean classes 1 and 2.)
+
+The question: does choosing the checkpoint on real held-out validation planets improve ExoNet relative to the preserved baseline? The variant (`models/exonet_realval.py`, `utils/data/nested_split.py`) changes the selection protocol and nothing else. For each outer split seed:
+
+1. Row-wise physics fills are applied, as in the baseline.
+2. The outer stratified 80/20 train/test split is reproduced exactly (`random_state` = seed).
+3. The real outer-training rows are split 80/20, stratified, with the same seed, into inner training and **validation**.
+4. The statistical imputers and the scaler are fitted on **inner training only** and applied to validation and test.
+5. Undersampling, SMOTE and Tomek links, with the baseline's targets, are applied to inner training only. Validation and test are never resampled.
+6. Class weights come from the resampled inner-training labels, by the baseline's rule.
+7. The scheduler, early stopping and checkpoint choice (first epoch with strictly greater validation MCC) use the real validation set. The selected checkpoint is scored on the unchanged outer test set. There is no refit on training plus validation.
+
+Initialization and DataLoader seeds stay 42 with an explicit generator, as in `baseline`; the notebook's random stream is a different variant and cannot be combined with this one.
+
+Because validation rows are now genuinely withheld, the network trains on fewer real planets (64% of the labeled data, not 80%). This is a correction to the selection protocol, not an experiment that isolates one source of leakage while holding every training observation constant. The real validation set is also tiny for the minority classes (about 5 conservative and 7 optimistic planets), so validation MCC is noisy. Validation MCC is not comparable between the two variants and must not be used to rank them.
+
+Results go to `results/models/exonet/real_validation/`; the baseline is untouched. Per seed it writes the usual `metrics.json`, `predictions.csv.gz`, `history.csv`, plus `split_identities.csv.gz` (every planet's role: inner training, validation or outer test) and `split_audit.json` (fit scope, class counts at each stage, identity hashes, checks passed). In `metrics.json`, `train_before_balancing` and `train_after_balancing` describe the inner-training population that was fitted on; `outer_train` holds the counts before the validation split.
+
+```bash
+python main.py run exonet --variant real_validation --seed 42            # one split
+python main.py run exonet --variant real_validation --sweep 50           # 50 splits
+python main.py run exonet --variant real_validation --sweep 50 --resume  # continue or re-aggregate
+python main.py status exonet                                             # progress of every variant
+```
+
+Compare it with the baseline from the saved results (nothing is retrained):
+
+```bash
+python main.py compare-variants exonet --sweep 50
+```
+
+This writes `results/comparison/variants/exonet/real_validation_vs_baseline/n50/` (`report.md` first). It refuses to compare unless both sweeps carry the same dataset fingerprint and every paired split holds out the same planets with the same labels; add `--allow-partial` to compare only the seeds both have finished, with the excluded seeds listed.
+
+### Verified paired comparisons
+
+`utils/analysis/paired.py` no longer trusts matching seeds and label arrays: two different test populations can have the same label sequence. Before reporting paired differences it checks the dataset fingerprint, unique seeds, unique planet identifiers (source-row index and name), equal held-out planet sets, equal labels per planet, and aligned rows (re-ordered by identity if stored in a different order). Missing or inconsistent metadata raises `PairingError`; nothing falls back to seed-and-label matching. Results saved before identifiers existed are refused rather than guessed. The statistics stay descriptive (mean and SD of differences, wins/ties/losses); no significance test is made, because repeated holdouts of one dataset are not independent.
 
 ### Next steps
 
-None of these has been tried: a validation set taken before SMOTE, less aggressive undersampling, probability or threshold correction for the real class mix, log-scaling skewed features, and an ablation of the attention block and hierarchical head.
+Not yet tried: less aggressive undersampling, probability or threshold correction for the real class mix, log-scaling skewed features, and an ablation of the attention block and hierarchical head. Each needs its own variant.
 
 ```bash
 python main.py run exonet --sweep 50
@@ -363,7 +403,7 @@ python main.py run exonet --seed 42 --rng-mode notebook
 - **Probabilities are not calibrated.** The models are trained on balanced classes.
 - **Known leaks, kept for comparability with the original experiments:**
   - KNN, LDA, Logistic Regression, QDA, both SVMs and the MLP clip features at quantiles of the whole dataset, test rows included.
-  - XGBoost and ExoNet take their early-stopping validation set from the post-SMOTE training data.
+  - XGBoost and the ExoNet baseline take their early-stopping validation set from the post-SMOTE training data. The ExoNet `real_validation` variant corrects this for ExoNet only.
 - **Tuning used seed 42 only.** Hyperparameters were not re-tuned for each split.
 
 ---
@@ -401,6 +441,8 @@ exoplanet_ML_classification/
 | `python main.py run <model\|all> --sweep {5,25,50}` | The same over seeds 0..N−1 |
 | `python main.py diagnostics <model\|all>` | Rewrite model diagnostics |
 | `python main.py compare --sweep N [--include-exonet]` | Cross-model tables; adding ExoNet rewrites the same files |
+| `python main.py run exonet --variant real_validation [--seed S \| --sweep N]` | ExoNet with a real validation split taken before preprocessing and resampling |
+| `python main.py compare-variants exonet --sweep N [--allow-partial]` | `real_validation` against `baseline`, from saved sweeps, with verified pairing |
 | `python main.py parity <model\|all\|comparison>` | Check against the results from before the restructure (needs the local-only `results/legacy/`) |
 
 Model keys: `dtree`, `gnb`, `knn`, `lda`, `logreg`, `qda`, `svm`, `extrees`, `rforest`, `xgb`, `mlp`, `rbfsvm`, `exonet`.

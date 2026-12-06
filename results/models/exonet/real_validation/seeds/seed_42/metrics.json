@@ -1,0 +1,201 @@
+{
+  "status": "ok",
+  "model": "exonet",
+  "variant": "real_validation",
+  "seed": 42,
+  "compat_hash": "91bf745b25ff698b9ed56d1437031b8ad297cd550e27a5d693001d90ba464875",
+  "metrics": {
+    "f1_macro": 0.7288880413594372,
+    "f1_weighted": 0.9869813313759511,
+    "f1_nonhab": 0.9922196796338673,
+    "f1_meso": 0.75,
+    "f1_psychro": 0.4444444444444444,
+    "prec_macro": 0.6382892715660118,
+    "prec_weighted": 0.9920219846541122,
+    "prec_nonhab": 0.9990783410138249,
+    "prec_meso": 0.6,
+    "prec_psychro": 0.3157894736842105,
+    "recall_macro": 0.9118181818181817,
+    "recall_weighted": 0.9838420107719928,
+    "recall_nonhab": 0.9854545454545455,
+    "recall_meso": 1.0,
+    "recall_psychro": 0.75,
+    "accuracy": 0.9838420107719928,
+    "balanced_acc": 0.9118181818181817,
+    "mcc": 0.6157327495444161,
+    "minority_f1_macro": 0.5972222222222222
+  },
+  "per_class": {
+    "labels": [
+      0,
+      1,
+      2
+    ],
+    "names": [
+      "Non-Habitable",
+      "Mesoplanet",
+      "Psychroplanet"
+    ],
+    "precision": [
+      0.9990783410138249,
+      0.6,
+      0.3157894736842105
+    ],
+    "recall": [
+      0.9854545454545455,
+      1.0,
+      0.75
+    ],
+    "f1": [
+      0.9922196796338673,
+      0.75,
+      0.4444444444444444
+    ],
+    "support": [
+      1100,
+      6,
+      8
+    ]
+  },
+  "confusion_matrix": [
+    [
+      1084,
+      3,
+      13
+    ],
+    [
+      0,
+      6,
+      0
+    ],
+    [
+      1,
+      1,
+      6
+    ]
+  ],
+  "confusion_matrix_row_normalized": [
+    [
+      0.9854545454545455,
+      0.0027272727272727275,
+      0.011818181818181818
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.125,
+      0.125,
+      0.75
+    ]
+  ],
+  "class_counts": {
+    "labeled_total": [
+      5499,
+      29,
+      41
+    ],
+    "train_before_balancing": [
+      3519,
+      18,
+      27
+    ],
+    "train_after_balancing": [
+      300,
+      200,
+      198
+    ],
+    "outer_train": [
+      4399,
+      23,
+      33
+    ],
+    "inner_train_before_resampling": [
+      3519,
+      18,
+      27
+    ],
+    "inner_train_after_resampling": [
+      300,
+      200,
+      198
+    ],
+    "validation": [
+      880,
+      5,
+      6
+    ],
+    "test": [
+      1100,
+      6,
+      8
+    ]
+  },
+  "feature_names": [
+    "pl_orbper",
+    "pl_orbsmax",
+    "pl_orbeccen",
+    "pl_bmasse",
+    "pl_rade",
+    "pl_eqt",
+    "st_teff",
+    "st_rad",
+    "st_mass",
+    "st_lum",
+    "st_met",
+    "st_logg",
+    "st_age",
+    "P_GRAVITY",
+    "P_DENSITY",
+    "P_ESCAPE",
+    "sy_dist"
+  ],
+  "n_test": 1114,
+  "runtime_seconds": {
+    "preprocessing": 2.4158402910034056,
+    "fit_predict": 5.478451333998237,
+    "evaluation": 0.0049875830009114,
+    "total": 7.946426333001
+  },
+  "training": {
+    "best_epoch": 33,
+    "final_epoch": 58,
+    "early_stopped": true,
+    "best_val_mcc": 0.5184626776870294,
+    "train_loss_at_best": 0.3311768898909742,
+    "val_loss_at_best": 0.13869473338127136,
+    "history_all_finite": true,
+    "initialization_seed": 42,
+    "loader_seed": 42,
+    "rng_mode": "explicit",
+    "torch_num_threads": 1,
+    "protocol": "real_validation_v1",
+    "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+    "outer_split_seed": 42,
+    "validation_random_state": 42,
+    "validation_strategy": "stratified_split_of_outer_train_before_fitted_preprocessing",
+    "validation_fraction": 0.2,
+    "preprocessing_fit_scope": "inner_training_only",
+    "resampling_scope": "inner_training_only",
+    "refit_on_train_plus_validation": false,
+    "n_inner_train": 3564,
+    "n_validation": 891,
+    "n_train_resampled": 698,
+    "outer_test_vs_saved_baseline": "matches the saved baseline's outer-test planets"
+  },
+  "device": "cpu",
+  "checks_passed": [
+    "identity_alignment",
+    "feature_order",
+    "prediction_count",
+    "label_range",
+    "finite_probabilities",
+    "probability_sums",
+    "argmax_consistency",
+    "confusion_matrix_totals",
+    "finite_metrics"
+  ],
+  "completed_at": "2026-12-06T05:53:20+00:00"
+}

@@ -116,7 +116,10 @@ def aggregate_sweep(spec, vdir, n, digest):
                     progress["failed"], progress["missing"])
         return False
 
-    result = build_sweep_result([read_seed(vdir, s) for s in range(n)], spec.short_name)
+    result = build_sweep_result(
+        [read_seed(vdir, s) for s in range(n)], spec.short_name,
+        dataset_fingerprint=read_json(vdir / "manifest.json")["compatibility"]["dataset_sha256"],
+        model_key=spec.key, variant=spec.variant)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "summary.csv", result.df[STANDARD_COLUMNS])
 

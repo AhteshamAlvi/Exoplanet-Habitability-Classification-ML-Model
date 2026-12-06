@@ -17,6 +17,16 @@ class UsageError(RuntimeError):
     """The request cannot be carried out as asked; nothing was run."""
 
 
+def bind_dataset(spec, dataset):
+    """Give a spec that wants it the dataset's fingerprint and planet identities.
+
+    Optional: specs without a `bind_dataset` method are untouched.
+    """
+    bind = getattr(spec, "bind_dataset", None)
+    if bind is not None:
+        bind(dataset)
+
+
 class DatasetCache:
     """Load the dataset at most once per invocation, and only if something needs it."""
 
@@ -57,6 +67,7 @@ def tune_model(spec, datasets, *, retune=False, from_legacy=False, root=None):
     if retune:
         archive_variant(spec, vdir)
     dataset = datasets.get()
+    bind_dataset(spec, dataset)
     tuning.run_tuning(spec, vdir, frame=spec.preprocessing.apply_frame(dataset.df),
                       from_legacy=from_legacy, dataset_sha256=dataset.sha256)
 
@@ -79,6 +90,7 @@ def run_model(spec, datasets, *, seed=None, n_sweep=None, resume=False, retune=F
         archive_variant(spec, vdir)
 
     dataset = datasets.get()
+    bind_dataset(spec, dataset)
     frame = spec.preprocessing.apply_frame(dataset.df)
     params = tuning.load_params(vdir)
     if params is None:
@@ -128,6 +140,7 @@ def diagnose_model(spec, datasets, *, root=None):
     if params is None:
         raise UsageError(f"{spec.key} is not tuned yet. Run: python main.py tune {spec.key}")
     dataset = datasets.get()
+    bind_dataset(spec, dataset)
     diagnostics.run_diagnostics(spec, vdir, spec.preprocessing.apply_frame(dataset.df),
                                 params, dataset.sha256)
 

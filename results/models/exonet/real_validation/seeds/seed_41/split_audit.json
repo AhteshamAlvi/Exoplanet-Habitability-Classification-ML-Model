@@ -1,0 +1,77 @@
+{
+  "validation_strategy": "stratified_split_of_outer_train_before_fitted_preprocessing",
+  "validation_fraction": 0.2,
+  "outer_test_fraction": 0.2,
+  "outer_split_random_state": 41,
+  "inner_split_random_state": 41,
+  "preprocessing_fit_scope": "inner_training_only",
+  "resampling_scope": "inner_training_only",
+  "refit_on_train_plus_validation": false,
+  "smote_k_neighbors": 5,
+  "n_rows": {
+    "labeled": 5569,
+    "outer_train": 4455,
+    "inner_train": 3564,
+    "validation": 891,
+    "outer_test": 1114,
+    "inner_train_resampled": 696
+  },
+  "class_counts": {
+    "labeled_total": [
+      5499,
+      29,
+      41
+    ],
+    "outer_train": [
+      4399,
+      23,
+      33
+    ],
+    "inner_train_before_resampling": [
+      3519,
+      18,
+      27
+    ],
+    "validation": [
+      880,
+      5,
+      6
+    ],
+    "outer_test": [
+      1100,
+      6,
+      8
+    ],
+    "inner_train_after_resampling": [
+      298,
+      200,
+      198
+    ]
+  },
+  "fit_scope": {
+    "imputers_fit_rows": 3564,
+    "scaler_fit_rows": 3564,
+    "resampler_input_rows": 3564,
+    "fit_index_sha256": "b421b498e64d957e9d123ea557df4f54f49b66be76cef498ca38900ed9862f5c"
+  },
+  "identity_sha256": {
+    "inner_train": "b421b498e64d957e9d123ea557df4f54f49b66be76cef498ca38900ed9862f5c",
+    "validation": "2b0fd11a59d175fef9cddd57079e7ec3ab88d8eb02a0b3f775e4f687168eec7e",
+    "outer_test": "af550677e8d7d8364c9123ffcda541592c3780bea46196e349bf1c424d2faa33"
+  },
+  "checks_passed": [
+    "outer_test_matches_split_and_balance_recipe",
+    "inner_train_validation_outer_test_disjoint",
+    "all_classes_available",
+    "labels_match_source_rows",
+    "fitted_preprocessing_saw_inner_training_only",
+    "resampling_saw_inner_training_only"
+  ],
+  "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "outer_test_vs_saved_baseline": {
+    "status": "matches the saved baseline's outer-test planets",
+    "n_planets": 1114
+  },
+  "seed": 41,
+  "written_at": "2026-12-06T06:04:14+00:00"
+}
