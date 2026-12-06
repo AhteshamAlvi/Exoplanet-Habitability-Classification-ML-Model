@@ -6,7 +6,7 @@ Classifies confirmed exoplanets as **non-habitable**, **conservative** or **opti
 
 - **XGBoost and Random Forest are joint best** (MCC 0.654 ± 0.060 and 0.647 ± 0.054).
 - Every model finds most habitable planets (83–97%). They differ in **false alarms**: even the best are right only about 47% of the time when they say "habitable".
-- The custom network, **ExoNet**, reaches MCC 0.555 ± 0.055 untuned. That would place it 4th of 13.
+- The custom network, **ExoNet**, reaches MCC 0.555 ± 0.055 untuned. That would place it 4th of 13. Choosing its checkpoint on real held-out planets instead (`real_validation`) leaves test MCC unchanged (0.556 ± 0.070).
 - The habitability label is itself defined from planet size and habitable-zone position, so the models are largely **recovering the catalog's rule**, not finding independent evidence of habitability.
 
 ---
@@ -357,7 +357,7 @@ Initialization and DataLoader seeds stay 42 with an explicit generator, as in `b
 
 Because validation rows are now genuinely withheld, the network trains on fewer real planets (64% of the labeled data, not 80%). This is a correction to the selection protocol, not an experiment that isolates one source of leakage while holding every training observation constant. The real validation set is also tiny for the minority classes (about 5 conservative and 7 optimistic planets), so validation MCC is noisy. Validation MCC is not comparable between the two variants and must not be used to rank them.
 
-Results go to `results/models/exonet/real_validation/`; the baseline is untouched. Per seed it writes the usual `metrics.json`, `predictions.csv.gz`, `history.csv`, plus `split_identities.csv.gz` (every planet's role: inner training, validation or outer test) and `split_audit.json` (fit scope, class counts at each stage, identity hashes, checks passed). In `metrics.json`, `train_before_balancing` and `train_after_balancing` describe the inner-training population that was fitted on; `outer_train` holds the counts before the validation split.
+Results are in `results/models/exonet/real_validation/`; the baseline is untouched. Per seed it writes the usual `metrics.json`, `predictions.csv.gz`, `history.csv`, plus `split_identities.csv.gz` (every planet's role: inner training, validation or outer test) and `split_audit.json` (fit scope, class counts at each stage, identity hashes, checks passed). In `metrics.json`, `train_before_balancing` and `train_after_balancing` describe the inner-training population that was fitted on; `outer_train` holds the counts before the validation split.
 
 ```bash
 python main.py run exonet --variant real_validation --seed 42            # one split
@@ -374,13 +374,28 @@ python main.py compare-variants exonet --sweep 50
 
 This writes `results/comparison/variants/exonet/real_validation_vs_baseline/n50/` (`report.md` first). It refuses to compare unless both sweeps carry the same dataset fingerprint and every paired split holds out the same planets with the same labels; add `--allow-partial` to compare only the seeds both have finished, with the excluded seeds listed.
 
-### Verified paired comparisons
+### `real_validation` results
 
-`utils/analysis/paired.py` no longer trusts matching seeds and label arrays: two different test populations can have the same label sequence. Before reporting paired differences it checks the dataset fingerprint, unique seeds, unique planet identifiers (source-row index and name), equal held-out planet sets, equal labels per planet, and aligned rows (re-ordered by identity if stored in a different order). Missing or inconsistent metadata raises `PairingError`; nothing falls back to seed-and-label matching. Results saved before identifiers existed are refused rather than guessed. The statistics stay descriptive (mean and SD of differences, wins/ties/losses); no significance test is made, because repeated holdouts of one dataset are not independent.
+All 50 splits (seeds 0–49) were run and paired with the baseline. Differences are `real_validation` minus `baseline`, split by split. The splits are not independent, so these are descriptive.
 
-### Next steps
+| Metric | Baseline | `real_validation` | Mean difference | Wins / losses |
+|---|---|---|---|---|
+| MCC | 0.555 ± 0.055 | 0.556 ± 0.070 | +0.001 | 22 / 28 |
+| Macro F1 | 0.670 ± 0.048 | 0.678 ± 0.055 | +0.009 | 29 / 21 |
+| Balanced accuracy | 0.884 ± 0.056 | 0.865 ± 0.069 | −0.019 | 20 / 30 |
+| False habitable predictions per split | 22.5 ± 7.3 | 19.5 ± 6.0 | −3.0 | 30 / 18 |
+| Habitable-candidate recall | 0.946 ± 0.061 | 0.891 ± 0.098 | −0.054 | 3 / 26 |
+| Habitable-candidate precision | 0.383 ± 0.068 | 0.400 ± 0.066 | +0.017 | 26 / 23 |
 
-Not yet tried: less aggressive undersampling, probability or threshold correction for the real class mix, log-scaling skewed features, and an ablation of the attention block and hierarchical head. Each needs its own variant.
+- **No overall change in test performance.** Mean MCC differs by 0.001, and `real_validation` wins fewer splits than it loses.
+- **It trades recall for fewer false alarms.** It makes about 3 fewer false habitable predictions per split but catches fewer habitable planets. Optimistic recall falls most, from 0.753 to 0.703.
+- **Checkpoint selection behaves differently.** The checkpoint is chosen about 17 epochs earlier (epoch 44 against 61). Best validation MCC is 0.575 against 0.945 and lies close to test MCC (gap 0.019 against 0.390). Across splits, its Spearman correlation with test MCC is 0.25, against about 0.00 for the baseline.
+- **Read the validation scores with care.** They are not comparable between variants. The real validation set holds only about 5 conservative and 6 optimistic planets per split, so a correlation of 0.25 over 50 non-independent splits is weak evidence.
+- **The comparison does not isolate the protocol.** The variant also trains on fewer real planets (64% of the labeled data, not 80%).
+
+### Baseline run options
+
+The baseline is run with:
 
 ```bash
 python main.py run exonet --sweep 50
@@ -391,6 +406,14 @@ The split seed drives the data split and the validation carve. Initialization an
 ```bash
 python main.py run exonet --seed 42 --rng-mode notebook
 ```
+
+### Verified paired comparisons
+
+`utils/analysis/paired.py` no longer trusts matching seeds and label arrays: two different test populations can have the same label sequence. Before reporting paired differences it checks the dataset fingerprint, unique seeds, unique planet identifiers (source-row index and name), equal held-out planet sets, equal labels per planet, and aligned rows (re-ordered by identity if stored in a different order). Missing or inconsistent metadata raises `PairingError`; nothing falls back to seed-and-label matching. Results saved before identifiers existed are refused rather than guessed. The statistics stay descriptive (mean and SD of differences, wins/ties/losses); no significance test is made, because repeated holdouts of one dataset are not independent.
+
+### Next steps
+
+Not yet tried: less aggressive undersampling, probability or threshold correction for the real class mix, log-scaling skewed features, and an ablation of the attention block and hierarchical head. Each needs its own variant.
 
 ---
 
@@ -403,7 +426,7 @@ python main.py run exonet --seed 42 --rng-mode notebook
 - **Probabilities are not calibrated.** The models are trained on balanced classes.
 - **Known leaks, kept for comparability with the original experiments:**
   - KNN, LDA, Logistic Regression, QDA, both SVMs and the MLP clip features at quantiles of the whole dataset, test rows included.
-  - XGBoost and the ExoNet baseline take their early-stopping validation set from the post-SMOTE training data. The ExoNet `real_validation` variant corrects this for ExoNet only.
+  - XGBoost and the ExoNet baseline take their early-stopping validation set from the post-SMOTE training data. The ExoNet `real_validation` variant corrects this for ExoNet only, and it did not change test performance on average.
 - **Tuning used seed 42 only.** Hyperparameters were not re-tuned for each split.
 
 ---
