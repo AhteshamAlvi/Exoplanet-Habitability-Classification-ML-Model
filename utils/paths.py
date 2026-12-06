@@ -29,3 +29,10 @@ def relative(path):
         return str(path.resolve().relative_to(PROJECT_ROOT))
     except ValueError:
         return str(path)
+
+
+def variant_comparison_dir(model, reference, candidate, n, partial=False, root=None):
+    """results/comparison/variants/<model>/<candidate>_vs_<reference>/n<N>[_partial]/"""
+    name = f"n{n}_partial" if partial else f"n{n}"
+    return (Path(root or COMPARISON_RESULTS) / "variants" / model
+            / f"{candidate}_vs_{reference}" / name)

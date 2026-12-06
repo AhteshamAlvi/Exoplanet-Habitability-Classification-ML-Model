@@ -252,14 +252,19 @@ def plot_support_vectors(data, model_name, subdir=None, name="support_vectors_pc
 
 # ── ExoNet ──
 
-def plot_validation_behaviour(info, histories, subdir=None):
-    """Validation vs test MCC, validation curves, and median losses across splits."""
+def plot_validation_behaviour(info, histories, subdir=None, validation_label="post-SMOTE carve",
+                              name="exonet_validation"):
+    """Validation vs test MCC, validation curves, and median losses across splits.
+
+    `validation_label` names the validation population on the x-axis; pass a different `name`
+    for another variant so the baseline's figure is not overwritten.
+    """
     fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
     ax = axes[0]
     ax.scatter(info["best_val_mcc"], info["mcc"], s=30, color=PRIMARY, edgecolors="white")
     low = float(min(info["mcc"].min(), info["best_val_mcc"].min()))
     ax.plot([low, 1], [low, 1], color=NEUTRAL, ls="--", label="y = x")
-    ax.set_xlabel("Best validation MCC (post-SMOTE carve)")
+    ax.set_xlabel(f"Best validation MCC ({validation_label})")
     ax.set_ylabel("Test MCC")
     ax.set_title("Validation vs test, per split", fontweight="bold")
     ax.legend()
@@ -285,7 +290,7 @@ def plot_validation_behaviour(info, histories, subdir=None):
     ax.set_ylabel("Median loss")
     ax.set_title("Training and validation loss", fontweight="bold")
     ax.legend()
-    finish(subdir, "exonet_validation")
+    finish(subdir, name)
 
 
 def plot_true_class_probability(predictions, subdir=None):

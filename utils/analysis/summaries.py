@@ -85,6 +85,12 @@ def validation_summary(info, max_epochs):
     """Validation-vs-test behaviour of an early-stopped model (ExoNet).
 
     `info` is loaders.load_training_info(): one row per seed.
+
+    `spearman_val_test` is the rank correlation, across splits, between each split's selected
+    validation MCC and its test MCC. A value near zero says that differences in the selected
+    validation score do not predict differences in test performance across those splits. It
+    does not say whether early stopping helps or hurts checkpoint selection within a single
+    training run, and it is not a demonstration of memorisation.
     """
     rows = [
         ("Best validation MCC", info["best_val_mcc"]),

@@ -18,6 +18,10 @@ def no_log_files(monkeypatch):
     ["data", "all"], ["list"], ["status", "dtree"], ["tune", "all", "--from-legacy"],
     ["run", "dtree"], ["run", "dtree", "--sweep", "50", "--resume"],
     ["run", "exonet", "--seed", "42", "--rng-mode", "notebook"], ["diagnostics", "all"],
+    ["run", "exonet", "--variant", "real_validation", "--seed", "42"],
+    ["run", "exonet", "--variant", "real_validation", "--sweep", "50", "--resume"],
+    ["compare-variants", "exonet", "--sweep", "50"],
+    ["compare-variants", "exonet", "--sweep", "50", "--allow-partial"],
     ["compare", "--sweep", "50", "--include-exonet"], ["parity", "comparison"],
 ])
 def test_documented_commands_parse(argv):
@@ -37,6 +41,12 @@ def test_bad_arguments_exit_2(argv):
 @pytest.mark.parametrize("argv", [
     ["run", "dtree", "--rng-mode", "notebook"],
     ["run", "dtree", "--sweep", "5", "--resume", "--retune"],
+    ["run", "dtree", "--variant", "real_validation"],
+    ["run", "all", "--variant", "baseline"],
+    ["run", "exonet", "--variant", "real_validation", "--rng-mode", "notebook"],
+    ["run", "exonet", "--variant", "baseline_notebookrng", "--rng-mode", "explicit"],
+    ["compare-variants", "exonet", "--sweep", "50", "--reference", "baseline",
+     "--candidate", "baseline"],
 ])
 def test_contradictory_options_return_2_without_running(argv):
     assert cli.main(argv) == 2

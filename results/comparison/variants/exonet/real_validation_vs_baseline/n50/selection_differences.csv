@@ -1,0 +1,3 @@
+quantity,n_paired,reference_mean,candidate_mean,mean_difference,std_difference
+best_epoch,50,60.96,44.34,-16.62,18.98752544301072
+final_epoch,50,85.96,69.34,-16.62,18.98752544301072

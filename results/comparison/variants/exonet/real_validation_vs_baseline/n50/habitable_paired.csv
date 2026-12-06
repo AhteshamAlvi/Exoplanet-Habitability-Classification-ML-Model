@@ -1,0 +1,5 @@
+metric,column,higher_is_better,n_paired,reference_mean,reference_std,candidate_mean,candidate_std,mean_difference,std_difference,candidate_wins,ties,candidate_losses,reference_total,candidate_total
+"False habitable predictions (non-habitable called conservative or optimistic), count per split",false_habitable_predictions,False,50,22.54,7.27088125922259,19.52,5.9632890527401585,-3.02,8.177844633957216,30,2,18,1127.0,976.0
+False habitable rate (share of non-habitable planets),false_habitable_rate,False,50,0.020490909090909094,0.006609892053838719,0.017745454545454547,0.005421171866127417,-0.0027454545454545453,0.007434404212688379,30,2,18,,
+Habitable-candidate recall (conservative + optimistic called habitable),habitable_candidate_recall,True,50,0.9457142857142857,0.0604715607756288,0.8914285714285716,0.09812910432792905,-0.05428571428571429,0.07295739972130398,3,21,26,,
+Habitable-candidate precision (habitable predictions that are conservative or optimistic),habitable_candidate_precision,True,50,0.38314508922555746,0.06767037816863307,0.40041918850076,0.06605668378093132,0.017274099275202605,0.08290550410178771,26,1,23,,

@@ -5,8 +5,10 @@
     python main.py list | status [model]
     python main.py tune <model|all> [--retune] [--from-legacy]
     python main.py run  <model|all> [--seed S | --sweep {5,25,50}] [--resume] [--retune]
+    python main.py run  exonet --variant real_validation [--seed S | --sweep N] [--resume]
     python main.py diagnostics <model|all>
     python main.py compare --sweep N [--models a,b,c] [--include-exonet]
+    python main.py compare-variants exonet [--reference V] [--candidate V] --sweep N [--allow-partial]
     python main.py parity <model|all|comparison>
 
 Exit codes: 0 ok, 1 completed with failures, 2 usage/compatibility error, 130 interrupted.
@@ -16,7 +18,7 @@ import argparse
 import logging
 import sys
 
-from models.registry import CLASSICAL_KEYS, MODEL_KEYS, MODELS, get_spec
+from models.registry import CLASSICAL_KEYS, MODEL_KEYS, MODELS, VARIANTS, get_spec, variants_of
 from utils.logging_setup import setup_logging
 
 log = logging.getLogger("main")
@@ -24,6 +26,10 @@ log = logging.getLogger("main")
 EXIT_OK, EXIT_FAILURES, EXIT_USAGE, EXIT_INTERRUPTED = 0, 1, 2, 130
 SWEEP_CHOICES = (5, 25, 50)
 DEFAULT_SEED = 42
+VARIANT_CHOICES = tuple(dict.fromkeys(v for vs in VARIANTS.values() for v in vs))
+VARIANT_RNG = {"baseline": "explicit", "baseline_notebookrng": "notebook",
+               "real_validation": "explicit"}
+VARIANT_TAGS = {"baseline_notebookrng": " (nb rng)", "real_validation": " (real val)"}
 
 
 def build_parser():
@@ -60,6 +66,9 @@ def build_parser():
     run.add_argument("--skip-diagnostics", action="store_true")
     run.add_argument("--device", help="exonet only (default cpu)")
     run.add_argument("--rng-mode", choices=("explicit", "notebook"), help="exonet only")
+    run.add_argument("--variant", choices=VARIANT_CHOICES,
+                     help="exonet only: baseline (default), baseline_notebookrng or "
+                          "real_validation (own results folder)")
 
     diagnose = commands.add_parser("diagnostics", help="(re)write model diagnostics")
     diagnose.add_argument("model", choices=model_or_all)
@@ -68,6 +77,15 @@ def build_parser():
     compare.add_argument("--sweep", type=int, choices=SWEEP_CHOICES, required=True)
     compare.add_argument("--models", help="comma-separated keys (default: the 12 classical)")
     compare.add_argument("--include-exonet", action="store_true")
+
+    variants = commands.add_parser(
+        "compare-variants", help="two variants of one model, from saved sweeps")
+    variants.add_argument("model", choices=tuple(VARIANTS))
+    variants.add_argument("--reference", choices=VARIANT_CHOICES, default="baseline")
+    variants.add_argument("--candidate", choices=VARIANT_CHOICES, default="real_validation")
+    variants.add_argument("--sweep", type=int, choices=SWEEP_CHOICES, required=True)
+    variants.add_argument("--allow-partial", action="store_true",
+                          help="compare the seeds both variants have completed and list the rest")
 
     parity = commands.add_parser("parity", help="compare with the pre-restructure results")
     parity.add_argument("target", choices=[*model_or_all, "comparison"])
@@ -114,8 +132,7 @@ def cmd_data(args):
 def _status_rows(keys):
     from utils.engine.workflow import model_status
     for key in keys:
-        variants = ["baseline"] + (["baseline_notebookrng"] if key == "exonet" else [])
-        for variant in variants:
+        for variant in variants_of(key):
             status = model_status(key, variant)
             if variant == "baseline" or status["tuned"]:
                 yield key, status
@@ -125,8 +142,7 @@ def cmd_list(args):
     print(f"{'key':<8} {'model':<20} {'family':<9} {'tuned':<7} {'seeds':>5}  sweeps")
     for key, s in _status_rows(MODEL_KEYS):
         name = MODELS[key].display_name
-        if s["variant"] != "baseline":
-            name += " (nb rng)"
+        name += VARIANT_TAGS.get(s["variant"], "")
         sweeps = ", ".join(f"n{n}:{state}" for n, state in s["sweeps"].items()) or "-"
         print(f"{key:<8} {name:<20} {MODELS[key].family:<9} {s['tuned'] or 'no':<7} "
               f"{len(s['seeds_completed']):>5}  {sweeps}")
@@ -167,6 +183,17 @@ def cmd_run(args):
     from utils.engine import workflow
     if args.rng_mode is not None and args.model != "exonet":
         raise workflow.UsageError("--rng-mode only applies to `run exonet`.")
+    if args.variant is not None and args.model != "exonet":
+        raise workflow.UsageError("--variant only applies to `run exonet`.")
+    rng_mode = args.rng_mode
+    if args.variant is not None:
+        implied = VARIANT_RNG[args.variant]
+        if rng_mode is not None and rng_mode != implied:
+            raise workflow.UsageError(
+                f"--variant {args.variant} uses the {implied} RNG mode and cannot be combined "
+                f"with --rng-mode {rng_mode}. The notebook random stream is its own variant: "
+                "--variant baseline_notebookrng (or --rng-mode notebook).")
+        rng_mode = rng_mode or (implied if implied != "explicit" else None)
     if args.device is not None and args.model not in ("exonet", "all"):
         raise workflow.UsageError("--device only applies to exonet.")
     if args.resume and args.retune:
@@ -177,9 +204,9 @@ def cmd_run(args):
     datasets = workflow.DatasetCache()
 
     def action(key):
-        spec = get_spec(key)
+        spec = get_spec(key, args.variant if key == "exonet" else None)
         if key == "exonet":
-            spec.configure(device=args.device, rng_mode=args.rng_mode)
+            spec.configure(device=args.device, rng_mode=rng_mode)
         return workflow.run_model(
             spec, datasets, seed=seed, n_sweep=args.sweep, resume=args.resume,
             retune=args.retune, from_legacy=args.from_legacy,
@@ -203,6 +230,20 @@ def cmd_compare(args):
     from utils.engine.compare import run_comparison
     keys = [k.strip() for k in args.models.split(",") if k.strip()] if args.models else None
     run_comparison(args.sweep, keys, args.include_exonet)
+    return EXIT_OK
+
+
+def cmd_compare_variants(args):
+    from utils.engine import workflow
+    from utils.engine.compare_variants import run_variant_comparison
+    for variant in (args.reference, args.candidate):
+        if variant not in variants_of(args.model):
+            raise workflow.UsageError(f"{args.model} has no variant {variant!r}; "
+                                      f"choose from: {', '.join(variants_of(args.model))}.")
+    if args.reference == args.candidate:
+        raise workflow.UsageError("--reference and --candidate must differ.")
+    run_variant_comparison(args.model, args.reference, args.candidate, args.sweep,
+                           allow_partial=args.allow_partial)
     return EXIT_OK
 
 
@@ -231,7 +272,7 @@ def cmd_parity(args):
 COMMANDS = {
     "data": cmd_data, "list": cmd_list, "status": cmd_status, "tune": cmd_tune,
     "run": cmd_run, "diagnostics": cmd_diagnostics, "compare": cmd_compare,
-    "parity": cmd_parity,
+    "compare-variants": cmd_compare_variants, "parity": cmd_parity,
 }
 READ_ONLY_COMMANDS = ("list", "status")
 
@@ -252,9 +293,11 @@ def main(argv=None):
     except Exception as exc:
         # Usage, compatibility and missing-input errors carry their own instructions.
         from utils.analysis.loaders import MissingResultsError
+        from utils.analysis.paired import PairingError
         from utils.engine.compat import ResumeIncompatibleError
         from utils.engine.workflow import UsageError
-        if isinstance(exc, (UsageError, ResumeIncompatibleError, MissingResultsError)):
+        if isinstance(exc, (UsageError, ResumeIncompatibleError, MissingResultsError,
+                            PairingError)):
             log.error("%s", exc)
             return EXIT_USAGE
         log.exception("Command failed")

@@ -43,6 +43,37 @@ def test_exonet_variant_follows_rng_mode():
         get_spec("dtree").configure(rng_mode="notebook")
 
 
+def test_real_validation_is_a_separate_variant_that_rejects_the_notebook_rng():
+    pytest.importorskip("torch")
+    spec = get_spec("exonet", "real_validation")
+    assert spec.variant == "real_validation" and spec.rng_mode == "explicit"
+    with pytest.raises(ValueError, match="baseline_notebookrng"):
+        spec.configure(rng_mode="notebook")
+    spec.configure(device="cpu", rng_mode="explicit")
+    assert spec.variant == "real_validation"            # configure() never renames it
+    assert get_spec("exonet").variant == "baseline"
+    assert get_spec("exonet", "baseline_notebookrng").variant == "baseline_notebookrng"
+    with pytest.raises(KeyError):
+        get_spec("exonet", "nope")
+    with pytest.raises(KeyError):
+        get_spec("dtree", "real_validation")
+
+
+def test_variants_have_distinct_compatibility_hashes_and_sources():
+    pytest.importorskip("torch")
+    from utils.engine.compat import build_compatibility, compat_hash
+    baseline, real = get_spec("exonet"), get_spec("exonet", "real_validation")
+    params = baseline.tune(None).best_params
+    a = build_compatibility(baseline, params, "sha")
+    b = build_compatibility(real, params, "sha")
+    assert compat_hash(a) != compat_hash(b)
+    assert b["model_config"]["validation_strategy"] != a["model_config"].get("validation_strategy")
+    assert b["model_config"]["preprocessing_fit_scope"] == "inner_training_only"
+    assert {"models/exonet.py", "models/exonet_realval.py",
+            "utils/data/nested_split.py"} <= set(b["source_sha256"])
+    assert "utils/data/nested_split.py" not in a["source_sha256"]     # baseline hash untouched
+
+
 def test_unknown_model():
     with pytest.raises(KeyError):
         get_spec("nope")

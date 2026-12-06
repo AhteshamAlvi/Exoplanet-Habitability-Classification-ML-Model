@@ -13,6 +13,9 @@ SOURCES = sorted(
     for folder in ("utils", "models") for p in (PROJECT_ROOT / folder).rglob("*.py")) + ["main.py"]
 
 
+TORCH_MODULES = ("models/exonet.py", "models/exonet_realval.py")
+
+
 def absolute_imports(rel):
     tree = ast.parse((PROJECT_ROOT / rel).read_text(encoding="utf-8"))
     for node in ast.walk(tree):
@@ -24,7 +27,7 @@ def absolute_imports(rel):
 
 @pytest.mark.parametrize("rel", SOURCES)
 def test_only_exonet_imports_torch(rel):
-    if rel != "models/exonet.py":
+    if rel not in TORCH_MODULES:
         assert not [m for m in absolute_imports(rel) if m.split(".")[0] == "torch"]
 
 
@@ -36,7 +39,7 @@ def test_utils_does_not_depend_on_models(rel):
 
 @pytest.mark.parametrize("rel", SOURCES)
 def test_module_imports(rel):
-    if rel == "models/exonet.py":
+    if rel in TORCH_MODULES:
         pytest.importorskip("torch")
     name = rel.removesuffix(".py").replace("/", ".").removesuffix(".__init__")
     importlib.import_module(name)

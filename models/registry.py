@@ -31,9 +31,31 @@ MODEL_KEYS = tuple(MODELS)
 CLASSICAL_KEYS = tuple(e.key for e in _ENTRIES if e.family != "neural")
 
 
-def get_spec(key):
-    """Import the model's module (only then) and return a fresh spec instance."""
+# Variants of a model's protocol, each with its own results folder. "baseline" is the default.
+VARIANTS = {"exonet": ("baseline", "baseline_notebookrng", "real_validation")}
+_VARIANT_SPECS = {("exonet", "real_validation"): ("models.exonet_realval",
+                                                  "ExoNetRealValidationSpec")}
+
+
+def variants_of(key):
+    return VARIANTS.get(key, ("baseline",))
+
+
+def get_spec(key, variant=None):
+    """Import the model's module (only then) and return a fresh spec instance.
+
+    `variant` selects a protocol variant; None and "baseline" give the default spec.
+    """
     if key not in MODELS:
         raise KeyError(f"Unknown model {key!r}. Choose from: {', '.join(MODEL_KEYS)}")
+    if variant not in (None, *variants_of(key)):
+        raise KeyError(f"Unknown variant {variant!r} for {key}. "
+                       f"Choose from: {', '.join(variants_of(key))}")
+    if (key, variant) in _VARIANT_SPECS:
+        module_name, class_name = _VARIANT_SPECS[(key, variant)]
+        return getattr(importlib.import_module(module_name), class_name)()
     module = importlib.import_module(f"models.{key}")
-    return getattr(module, MODELS[key].class_name)()
+    spec = getattr(module, MODELS[key].class_name)()
+    if variant == "baseline_notebookrng":
+        spec.configure(rng_mode="notebook")
+    return spec

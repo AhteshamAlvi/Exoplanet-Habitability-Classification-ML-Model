@@ -111,7 +111,9 @@ def run_comparison(n, keys=None, include_exonet=False, *, root=None, out_root=No
     results, frames, models = {}, [], []
     for key, (records, manifest) in loaded.items():
         name = MODELS[key].display_name
-        results[name] = build_sweep_result(records, manifest["short_name"])
+        results[name] = build_sweep_result(
+            records, manifest["short_name"], dataset_fingerprint=manifest["dataset_sha256"],
+            model_key=key, variant=manifest["variant"])
         frames.append(results[name].df.assign(Model=name, key=key))
         models.append({"key": key, "display_name": name, "variant": manifest["variant"],
                        "compat_hash": manifest["compat_hash"]})

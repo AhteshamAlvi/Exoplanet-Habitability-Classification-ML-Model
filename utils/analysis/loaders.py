@@ -21,6 +21,8 @@ def _missing(what, command):
 
 def run_command(model, variant="baseline", sweep=None, seed=None):
     parts = ["python main.py run", model]
+    if variant == "real_validation":
+        parts += ["--variant", variant]
     if sweep is not None:
         parts += ["--sweep", str(sweep)]
     if seed is not None:
@@ -50,6 +52,12 @@ class SweepResult:
     n_iters: Optional[List[int]] = None
     coefs: Optional[List[np.ndarray]] = None
     y_dec_per_seed: Optional[List[np.ndarray]] = None
+    # Provenance for verified paired comparisons (see analysis/paired.py). None means "not
+    # recorded": results from before these fields existed stay loadable but cannot be paired.
+    dataset_fingerprint: Optional[str] = None            # sha256 of the dataset file
+    split_identities: Optional[List[pd.DataFrame]] = None  # per seed: source_row_index, pl_name
+    model_key: Optional[str] = None
+    variant: Optional[str] = None
 
     @property
     def n_seeds(self) -> int:
@@ -57,8 +65,8 @@ class SweepResult:
 
     def __setstate__(self, state):
         """Older pickles may predate the optional capture fields."""
-        for fname in ("y_prob_per_seed", "loss_curves", "n_iters",
-                      "coefs", "y_dec_per_seed"):
+        for fname in ("y_prob_per_seed", "loss_curves", "n_iters", "coefs", "y_dec_per_seed",
+                      "dataset_fingerprint", "split_identities", "model_key", "variant"):
             state.setdefault(fname, None)
         self.__dict__.update(state)
 
@@ -90,8 +98,14 @@ def read_seed(vdir, seed):
     }
 
 
-def build_sweep_result(records, model_name):
-    """Assemble a SweepResult from read_seed() records (ordered by seed)."""
+def build_sweep_result(records, model_name, *, dataset_fingerprint=None, model_key=None,
+                       variant=None):
+    """Assemble a SweepResult from read_seed() records (ordered by seed).
+
+    `dataset_fingerprint` is the sha256 of the dataset the records were produced from. Planet
+    identifiers are taken from each seed's saved predictions; if any seed lacks them they stay
+    None (unavailable), never reconstructed.
+    """
     records = sorted(records, key=lambda r: r["seed"])
     rows = [{"seed": r["seed"], **r["metrics"]["metrics"]} for r in records]
     df = pd.DataFrame(rows)[STANDARD_COLUMNS]
@@ -105,6 +119,10 @@ def build_sweep_result(records, model_name):
         probs = [r["predictions"][["p_class0", "p_class1", "p_class2"]].to_numpy(float)
                  for r in records]
     n_iters = extra("n_iter")
+    identity_columns = ["source_row_index", "pl_name"]
+    identities = None
+    if records and all(set(identity_columns) <= set(r["predictions"].columns) for r in records):
+        identities = [r["predictions"][identity_columns].copy() for r in records]
     return SweepResult(
         df=df,
         cms=[np.asarray(r["metrics"]["confusion_matrix"], dtype=np.int64) for r in records],
@@ -119,6 +137,10 @@ def build_sweep_result(records, model_name):
         n_iters=None if n_iters is None else [int(v) for v in n_iters],
         coefs=extra("coef"),
         y_dec_per_seed=extra("decision_scores"),
+        dataset_fingerprint=dataset_fingerprint,
+        split_identities=identities,
+        model_key=model_key,
+        variant=variant,
     )
 
 
@@ -141,8 +163,46 @@ def _sweep_manifest(model, n, variant, root):
     return vdir, manifest
 
 
-def load_sweep_records(model, n, variant="baseline", root=None):
-    """(records, sweep manifest) for a complete sweep."""
+def _partial_records(model, n, variant, root):
+    """Completed seeds of 0..n-1 that match the variant's current configuration."""
+    vdir = variant_dir(model, variant, root)
+    variant_manifest = read_json(vdir / "manifest.json")
+    command = run_command(model, variant, sweep=n)
+    if variant_manifest is None:
+        raise _missing(f"Results for {model} ({variant})", command)
+    records, absent = [], []
+    for s in range(n):
+        try:
+            record = read_seed(vdir, s)
+        except MissingResultsError:
+            absent.append(s)
+            continue
+        if record["metrics"]["compat_hash"] != variant_manifest["compat_hash"]:
+            absent.append(s)               # produced by a different configuration
+            continue
+        records.append(record)
+    if not records:
+        raise _missing(f"Any completed seed in 0..{n - 1} for {model} ({variant})", command)
+    sweep_manifest = read_json(sweep_dir(vdir, n) / "manifest.json", {})
+    manifest = {
+        "model": model, "variant": variant,
+        "short_name": sweep_manifest.get("short_name")
+        or variant_manifest.get("config", {}).get("display_name", model),
+        "compat_hash": variant_manifest["compat_hash"],
+        "dataset_sha256": variant_manifest["compatibility"].get("dataset_sha256"),
+        "status": "complete" if not absent else "partial", "seeds_missing": absent,
+    }
+    return records, manifest
+
+
+def load_sweep_records(model, n, variant="baseline", root=None, *, allow_incomplete=False):
+    """(records, sweep manifest) for a complete sweep.
+
+    With `allow_incomplete`, the seeds of 0..n-1 that are complete are returned instead, and
+    the manifest lists the missing ones under "seeds_missing".
+    """
+    if allow_incomplete:
+        return _partial_records(model, n, variant, root)
     vdir, manifest = _sweep_manifest(model, n, variant, root)
     records = [read_seed(vdir, s) for s in range(n)]
     stale = [r["seed"] for r in records
@@ -153,10 +213,14 @@ def load_sweep_records(model, n, variant="baseline", root=None):
     return records, manifest
 
 
-def load_sweep(model, n, variant="baseline", root=None):
-    """SweepResult for a complete sweep."""
-    records, manifest = load_sweep_records(model, n, variant, root)
-    return build_sweep_result(records, manifest["short_name"])
+def load_sweep(model, n, variant="baseline", root=None, *, allow_incomplete=False):
+    """SweepResult for a complete sweep, carrying the dataset fingerprint and planet identifiers
+    that verified paired comparisons need."""
+    records, manifest = load_sweep_records(model, n, variant, root,
+                                           allow_incomplete=allow_incomplete)
+    return build_sweep_result(records, manifest["short_name"],
+                              dataset_fingerprint=manifest.get("dataset_sha256"),
+                              model_key=model, variant=variant)
 
 
 def load_predictions(model, n, variant="baseline", root=None):
@@ -190,7 +254,7 @@ def load_tuning(model, variant="baseline", root=None):
     payload = read_json(d / "best_params.json")
     if payload is None:
         command = f"python main.py tune {model}"
-        if variant == "baseline_notebookrng":
+        if variant != "baseline":
             command = run_command(model, variant, seed=42)
         raise _missing(f"Tuning results for {model}", command)
     cv = d / "cv_results.csv"

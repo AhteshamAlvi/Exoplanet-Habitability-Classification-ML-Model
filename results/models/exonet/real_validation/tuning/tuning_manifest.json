@@ -1,0 +1,57 @@
+{
+  "tuned_at": "2026-12-06T05:53:09+00:00",
+  "duration_seconds": 2.470816458997433,
+  "source": "fixed",
+  "dataset_sha256": "d6c03ab7e6ae8760c7ad2547042b3a2d9a705ac2d4b3704a8eff9c19c75a62c2",
+  "config": {
+    "key": "exonet",
+    "display_name": "ExoNet",
+    "family": "neural",
+    "variant": "real_validation",
+    "tuning_seed": 42,
+    "preprocessing": {
+      "log1p_cols": [],
+      "clip_quantiles": null,
+      "clip_scope": "full_frame_legacy",
+      "features": [
+        "pl_orbper",
+        "pl_orbsmax",
+        "pl_orbeccen",
+        "pl_bmasse",
+        "pl_rade",
+        "pl_eqt",
+        "st_teff",
+        "st_rad",
+        "st_mass",
+        "st_lum",
+        "st_met",
+        "st_logg",
+        "st_age",
+        "P_GRAVITY",
+        "P_DENSITY",
+        "P_ESCAPE",
+        "sy_dist"
+      ],
+      "scaler": "standard",
+      "smote_variant": "standard"
+    },
+    "param_grid": null,
+    "protocol": "real_validation_v1",
+    "validation_strategy": "stratified_split_of_outer_train_before_fitted_preprocessing",
+    "validation_fraction": 0.2
+  },
+  "environment": {
+    "python": "3.13.13",
+    "numpy": "2.4.2",
+    "pandas": "3.0.0",
+    "scikit-learn": "1.8.0",
+    "imbalanced-learn": "0.14.1",
+    "scipy": "1.17.1",
+    "torch": "2.10.0"
+  },
+  "git": {
+    "revision": "4d1762587b5d9bf549238e5d475f2f6f0451c014",
+    "branch": "restructure",
+    "dirty": true
+  }
+}
